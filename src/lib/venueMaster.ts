@@ -17,6 +17,7 @@ export interface RoomMaster {
   apiId?: number
   name: string
   capacity: number | null
+  roomUrl?: string
 }
 
 export interface VenueMaster {
@@ -49,8 +50,8 @@ export const VENUE_MASTER: VenueMaster[] = [
     sourceUrl: "https://yoyaku.rental-ax.com/",
     rooms: [
       { apiId: 9943, name: "Studio 1",  capacity: 20 },
-      { apiId: 9945, name: "Studio 2",  capacity: 15 },
-      { apiId: 9946, name: "Studio 3",  capacity: 10 },
+      { apiId: 9945, name: "Studio 2",  capacity: 15, roomUrl: "https://yoyaku.rental-ax.com/st-2" },
+      { apiId: 9946, name: "Studio 3",  capacity: 10, roomUrl: "https://yoyaku.rental-ax.com/st-3" },
       { apiId: 9940, name: "Studio A",  capacity: 25 },
       { apiId: 9941, name: "Studio B",  capacity: 30 },
       { apiId: 9942, name: "Studio AB", capacity: 60 },
@@ -69,7 +70,7 @@ export const VENUE_MASTER: VenueMaster[] = [
     address: "大阪市中央区東心斎橋1-12-20 心斎橋ダイワビル5F",
     lat: 34.6739,
     lng: 135.5009,
-    sourceUrl: "https://st-alleyoop.com/rental/reserve/",
+    sourceUrl: "https://st-alleyoop.com/rental/",
     rooms: [
       { name: "STUDIO 1", capacity: null },
       { name: "STUDIO 2", capacity: null },

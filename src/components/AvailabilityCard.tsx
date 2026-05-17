@@ -117,10 +117,10 @@ export default function AvailabilityCard({ venue, room, isSelected, onSelect, is
         </div>
       </div>
 
-      {venue.sourceUrl && (
+      {(room.roomUrl ?? venue.sourceUrl) && (
         <div className="border-t border-gray-50 px-4 py-2.5 flex justify-end">
           <a
-            href={venue.sourceUrl}
+            href={room.roomUrl ?? venue.sourceUrl!}
             target="_blank"
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}

@@ -83,6 +83,7 @@ export class StudioAxProvider implements AvailabilityProvider {
         roomName: value.room.name,
         capacity: value.room.capacity,
         slots: value.slots,
+        ...(value.room.roomUrl ? { roomUrl: value.room.roomUrl } : {}),
       }))
       .filter((r) => r.slots.length > 0)
 
