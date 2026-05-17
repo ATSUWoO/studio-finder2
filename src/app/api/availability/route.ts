@@ -42,8 +42,11 @@ export async function GET(request: NextRequest) {
         if (openHour !== null || closeHour !== null) {
           slots = slots.filter((slot) => {
             const [startH] = slot.start.split(":").map(Number)
-            const [endH] = slot.end.split(":").map(Number)
+            const [endHRaw] = slot.end.split(":").map(Number)
+            // "00:00" は翌日0時(=24)として扱わないと 0 > closeHour が常に false になる
+            const endH = endHRaw === 0 ? 24 : endHRaw
             if (openHour !== null && startH < openHour) return false
+            if (closeHour !== null && startH >= closeHour) return false
             if (closeHour !== null && endH > closeHour) return false
             return true
           })
