@@ -187,10 +187,10 @@
 **目的**：プロバイダ API 呼び出しを最小化し、UX を向上させる。
 
 **やること**
-- [ ] `next.config.ts` に `Cache-Control` ヘッダーを設定（`/api/availability` は `s-maxage=60, stale-while-revalidate=300`）
-- [ ] プロバイダ fetch の `revalidate` を統一（現在バラバラ）
-- [ ] `loading.tsx` を追加（スケルトン → 実データへの UX 改善）
-- [ ] `error.tsx` を追加（プロバイダエラー時に白画面にならないよう）
+- [x] `next.config.ts` に `Cache-Control` ヘッダーを設定（`/api/availability` は `s-maxage=60, stale-while-revalidate=300`）
+- [x] プロバイダ fetch の `revalidate` を確認（ルーム一覧60秒・空き情報 no-store で適切）
+- [x] `loading.tsx` を追加（スケルトン → 実データへの UX 改善）
+- [x] `error.tsx` を追加（プロバイダエラー時に白画面にならないよう）
 
 **完了条件**
 - 2回目のアクセスが体感で明らかに速い
