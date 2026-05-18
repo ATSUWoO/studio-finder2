@@ -1,4 +1,5 @@
 import { AvailabilityProvider, ProviderVenue, TimeSlot } from "./types"
+import { fetchJson as httpGet } from "./_utils"
 import { getProviderVenues } from "@/lib/venueMaster"
 
 const BASE_URL = "https://yoyaku.rental-ax.com/wp-admin/admin-ajax.php"
@@ -9,19 +10,34 @@ const VENUE = getProviderVenues("studioax")[0]
 
 async function fetchJson<T>(action: string, roomId: number, date: string): Promise<T> {
   const url = `${BASE_URL}?action=${action}&studio_id=${roomId}&date=${date}`
-  const res = await fetch(url, {
-    cache: "no-store",
-    headers: { "User-Agent": USER_AGENT },
-  })
-  if (!res.ok) throw new Error(`StudioAX ${action} HTTP ${res.status}`)
-  const json = await res.json()
+  const json = await httpGet<{ data: T }>(url, { cache: "no-store", headers: { "User-Agent": USER_AGENT } })
   return json.data
 }
 
-function parseSlot(timeStr: string): TimeSlot | null {
+function isWeekend(dateStr: string): boolean {
+  const dow = new Date(dateStr + "T00:00:00Z").getUTCDay()
+  return dow === 0 || dow === 6
+}
+
+function calcAxPrice(startStr: string, endStr: string, weekend: boolean): number | null {
+  const [startH, startM] = startStr.split(":").map(Number)
+  const [endHRaw, endM] = endStr.split(":").map(Number)
+  const endH = endHRaw === 0 ? 24 : endHRaw
+  const durationH = (endH * 60 + endM - (startH * 60 + startM)) / 60
+  if (durationH <= 0) return null
+
+  // 土日祝は終日 2,200円/h
+  if (weekend) return Math.round(2200 * durationH)
+
+  // 平日: 時間帯別レート
+  const rate = startH < 18 ? 1650 : startH < 22 ? 2200 : 1100
+  return Math.round(rate * durationH)
+}
+
+function parseSlot(timeStr: string, weekend: boolean): TimeSlot | null {
   const match = timeStr.match(/^(\d{2}:\d{2})-(\d{2}:\d{2})$/)
   if (!match) return null
-  return { start: match[1], end: match[2], price: null }
+  return { start: match[1], end: match[2], price: calcAxPrice(match[1], match[2], weekend) }
 }
 
 async function fetchRoomAvailability(roomId: number, date: string): Promise<TimeSlot[]> {
@@ -37,9 +53,10 @@ async function fetchRoomAvailability(roomId: number, date: string): Promise<Time
     ...(repeater.times ?? []),
   ])
 
+  const weekend = isWeekend(date)
   return (available.available_times ?? [])
     .filter((t) => !unavailable.has(t))
-    .map(parseSlot)
+    .map((t) => parseSlot(t, weekend))
     .filter((s): s is TimeSlot => s !== null)
 }
 
@@ -66,6 +83,7 @@ export class StudioAxProvider implements AvailabilityProvider {
         roomName: value.room.name,
         capacity: value.room.capacity,
         slots: value.slots,
+        ...(value.room.roomUrl ? { roomUrl: value.room.roomUrl } : {}),
       }))
       .filter((r) => r.slots.length > 0)
 
