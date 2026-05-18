@@ -16,7 +16,6 @@ interface Props {
   selectedId: string | null
   onSelectVenue: (venue: MapVenuePin) => void
   onDeselect?: () => void
-  isVisible?: boolean
 }
 
 const OSAKA_CENTER: [number, number] = [34.6937, 135.5022]
@@ -28,7 +27,7 @@ type LMap = ReturnType<LeafletModule["map"]>
 type LMarker = ReturnType<LeafletModule["marker"]>
 type LMarkerClusterGroup = import("leaflet").MarkerClusterGroup
 
-export default function StudioMap({ venues, selectedId, onSelectVenue, onDeselect, isVisible }: Props) {
+export default function StudioMap({ venues, selectedId, onSelectVenue, onDeselect }: Props) {
   const mapRef = useRef<LMap | null>(null)
   const clusterRef = useRef<LMarkerClusterGroup | null>(null)
   const markersRef = useRef<Map<string, LMarker>>(new Map())
@@ -146,13 +145,6 @@ export default function StudioMap({ venues, selectedId, onSelectVenue, onDeselec
       }
     })
   }, [venues, onSelectVenue, selectedId, mapReady])
-
-  useEffect(() => {
-    if (!mapRef.current || !isVisible) return
-    const map = mapRef.current
-    const timer = setTimeout(() => map.invalidateSize(), 50)
-    return () => clearTimeout(timer)
-  }, [isVisible])
 
   useEffect(() => {
     if (!mapRef.current || !clusterRef.current) return

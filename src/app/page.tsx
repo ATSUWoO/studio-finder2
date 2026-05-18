@@ -140,7 +140,16 @@ function HomePageInner() {
   const [loading, setLoading] = useState(true)
   const [selectedVenueId, setSelectedVenueId] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<"list" | "map">("list")
+  const [mapMounted, setMapMounted] = useState(false)
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  // デスクトップ(md+)では即マウント、モバイルはマップタブ初回表示時にマウント
+  useEffect(() => {
+    if (window.matchMedia("(min-width: 768px)").matches) setMapMounted(true)
+  }, [])
+  useEffect(() => {
+    if (activeTab === "map") setMapMounted(true)
+  }, [activeTab])
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -305,10 +314,9 @@ function HomePageInner() {
         </div>
 
         <div className={`flex-1 relative ${activeTab === "list" ? "hidden md:block" : ""}`}>
-          <StudioMap
+          {mapMounted && <StudioMap
             venues={mapVenues}
             selectedId={selectedVenueId}
-            isVisible={activeTab === "map"}
             onSelectVenue={(v) => {
               const firstCard = roomCards.find((rc) => rc.venue.venueId === v.id)
               if (firstCard) {
@@ -317,7 +325,7 @@ function HomePageInner() {
               }
             }}
             onDeselect={() => setSelectedVenueId(null)}
-          />
+          />}
           {selectedVenue && (
             <MapBottomSheet
               venue={selectedVenue}
