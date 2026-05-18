@@ -29,25 +29,46 @@ type LMarker = ReturnType<LeafletModule["marker"]>
 type LMarkerClusterGroup = import("leaflet").MarkerClusterGroup
 type LWithCluster = LeafletModule & { markerClusterGroup: (opts?: object) => LMarkerClusterGroup }
 
-// Module-level singleton: Leaflet + markercluster load exactly once even under React Strict Mode.
-// Problem: markercluster's factory runs only on first import() and mutates window.L.
-// If doInit() runs twice (Strict Mode), the second run creates a new spread but the cached
-// markercluster never re-runs → markerClusterGroup is undefined → TypeError → map never shows.
 let _leafletPromise: Promise<LWithCluster> | null = null
 
 function loadLeaflet(): Promise<LWithCluster> {
   if (_leafletPromise) return _leafletPromise
   return (_leafletPromise = (async () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const win = window as any
+
+    // HMR recovery: window persists across module reloads, so if a previous load succeeded reuse it
+    if (win.L?.markerClusterGroup && win.L?.map) {
+      console.log("[StudioMap] reusing cached window.L")
+      return win.L as LWithCluster
+    }
+
     const Lns = await import("leaflet")
-    // Spread into a plain mutable object so markercluster can write to it in strict mode
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const L = { ...(Lns as any) } as LWithCluster
+    const Lany = Lns as any
+    // Spread into mutable plain object so markercluster factory can write to it.
+    // If spread is empty (Turbopack non-enumerable namespace), fall back to the namespace itself.
+    const spread: any = { ...Lany } // eslint-disable-line @typescript-eslint/no-explicit-any
+    const spreadHasKeys = !!spread.FeatureGroup
+    console.log("[StudioMap] spread.FeatureGroup:", spread.FeatureGroup, "keys:", Object.keys(spread).length)
+    win.L = spreadHasKeys ? spread : Lany
+
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    ;(window as any).L = L
-    await import("leaflet.markercluster")
-    // markercluster has now added markerClusterGroup to L (= window.L)
-    return L
-  })())
+    const mc: any = await import("leaflet.markercluster")
+    console.log("[StudioMap] mc keys:", Object.keys(mc || {}), "win.L.markerClusterGroup:", typeof win.L.markerClusterGroup)
+
+    // If markercluster factory didn't write markerClusterGroup onto window.L
+    // (happens when spread is a different object than what factory used), build it from the export.
+    if (typeof win.L.markerClusterGroup !== "function") {
+      const MCG = mc?.MarkerClusterGroup ?? mc?.default?.MarkerClusterGroup
+      console.log("[StudioMap] MCG fallback:", MCG)
+      if (!MCG) throw new Error("[StudioMap] MarkerClusterGroup not found in leaflet.markercluster exports")
+      win.L.markerClusterGroup = (opts?: object) => new MCG(opts)
+    }
+
+    console.log("[StudioMap] loadLeaflet OK, markerClusterGroup:", typeof win.L.markerClusterGroup)
+    return win.L as LWithCluster
+  })().catch(err => { _leafletPromise = null; throw err }))
 }
 
 export default function StudioMap({ venues, selectedId, onSelectVenue, onDeselect }: Props) {
