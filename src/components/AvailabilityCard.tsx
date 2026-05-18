@@ -25,15 +25,15 @@ export default function AvailabilityCard({ venue, room, isSelected, onSelect, is
       className={cn(
         "group bg-white rounded-2xl border cursor-pointer transition-all duration-200 overflow-hidden",
         isSelected
-          ? "border-indigo-500 shadow-lg shadow-indigo-100 ring-2 ring-indigo-500"
-          : "border-gray-100 shadow-sm hover:border-indigo-200 hover:shadow-md hover:shadow-indigo-50"
+          ? "border-indigo-400 shadow-lg shadow-indigo-100 ring-2 ring-indigo-400"
+          : "border-gray-100 shadow-sm hover:border-indigo-300 hover:shadow-md hover:shadow-indigo-50"
       )}
     >
       <div className="p-4">
         {/* Header: provider badge + venue name + favorite */}
         <div className="flex items-start justify-between gap-2 mb-2">
           <div className="min-w-0">
-            <span className="inline-block text-[11px] bg-indigo-600 text-white rounded-md px-1.5 py-0.5 font-semibold tracking-wide mb-1">
+            <span className="inline-block text-[11px] bg-gradient-to-r from-indigo-500 to-violet-600 text-white rounded-md px-1.5 py-0.5 font-semibold tracking-wide mb-1">
               {PROVIDER_LABELS[venue.providerId] ?? venue.providerId}
             </span>
             <h3 className="font-bold text-gray-900 text-base leading-snug truncate">
@@ -76,7 +76,7 @@ export default function AvailabilityCard({ venue, room, isSelected, onSelect, is
           <div>
             {minPrice !== null ? (
               <div className="flex items-baseline gap-0.5">
-                <span className="text-2xl font-bold text-indigo-600 leading-none">{formatPrice(minPrice)}</span>
+                <span className="text-2xl font-bold text-indigo-500 leading-none">{formatPrice(minPrice)}</span>
                 {maxPrice !== null && maxPrice !== minPrice && (
                   <span className="text-sm text-gray-400">〜{formatPrice(maxPrice)}</span>
                 )}
@@ -124,7 +124,7 @@ export default function AvailabilityCard({ venue, room, isSelected, onSelect, is
             target="_blank"
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
-            className="text-xs text-indigo-600 hover:text-indigo-800 font-semibold flex items-center gap-1"
+            className="text-xs text-indigo-500 hover:text-indigo-400 font-semibold flex items-center gap-1"
           >
             予約サイトへ
             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -2,7 +2,7 @@ export default function Loading() {
   return (
     <div className="flex flex-col h-full">
       {/* ヘッダースケルトン */}
-      <div className="bg-slate-900 px-4 py-3 flex items-center gap-3">
+      <div className="bg-indigo-950 px-4 py-3 flex items-center gap-3">
         <div className="w-8 h-8 rounded-lg bg-white/10 animate-pulse" />
         <div className="h-4 w-40 rounded bg-white/10 animate-pulse" />
       </div>

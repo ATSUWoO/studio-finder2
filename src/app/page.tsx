@@ -70,7 +70,7 @@ function MapBottomSheet({ venue, onClose, onViewInList }: { venue: ProviderVenue
         <div>
           {minPrice !== null ? (
             <div className="flex items-baseline gap-0.5">
-              <span className="text-2xl font-bold text-indigo-600 leading-none">{formatPrice(minPrice)}</span>
+              <span className="text-2xl font-bold text-indigo-500 leading-none">{formatPrice(minPrice)}</span>
               {maxPrice !== null && maxPrice !== minPrice && (
                 <span className="text-sm text-gray-400">〜{formatPrice(maxPrice)}</span>
               )}
@@ -83,7 +83,7 @@ function MapBottomSheet({ venue, onClose, onViewInList }: { venue: ProviderVenue
         <div className="flex items-center gap-2">
           <button
             onClick={onViewInList}
-            className="text-sm text-indigo-600 font-semibold px-3 py-2 rounded-full border border-indigo-200 hover:bg-indigo-50 transition-colors"
+            className="text-sm text-indigo-500 font-semibold px-3 py-2 rounded-full border border-indigo-300 hover:bg-indigo-50 transition-colors"
           >
             一覧で見る
           </button>
@@ -92,7 +92,7 @@ function MapBottomSheet({ venue, onClose, onViewInList }: { venue: ProviderVenue
               href={venue.sourceUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm bg-indigo-600 text-white font-semibold px-4 py-2 rounded-full hover:bg-indigo-700 transition-colors"
+              className="text-sm bg-gradient-to-r from-indigo-500 to-violet-600 text-white font-semibold px-4 py-2 rounded-full hover:from-indigo-400 hover:to-violet-500 transition-all"
             >
               予約サイトへ →
             </a>
@@ -221,7 +221,7 @@ function HomePageInner() {
 
   return (
     <div className="flex flex-col h-dvh min-h-0">
-      <header className="bg-slate-900 px-4 py-3 flex items-center gap-3 shrink-0">
+      <header className="bg-indigo-950 px-4 py-3 flex items-center gap-3 shrink-0">
         <div className="flex items-center gap-2.5">
           <img src="/icon.svg" alt="Studio Finder" className="w-8 h-8" />
           <span className="font-bold text-white tracking-tight">Studio Finder</span>
@@ -250,7 +250,7 @@ function HomePageInner() {
           <button
             onClick={() => setActiveTab("list")}
             className={`flex-1 py-1.5 text-sm rounded-full transition-all ${
-              activeTab === "list" ? "bg-white text-indigo-700 font-bold shadow-sm" : "text-slate-500 font-medium"
+              activeTab === "list" ? "bg-white text-indigo-600 font-bold shadow-sm" : "text-slate-500 font-medium"
             }`}
           >
             一覧
@@ -258,7 +258,7 @@ function HomePageInner() {
           <button
             onClick={() => setActiveTab("map")}
             className={`flex-1 py-1.5 text-sm rounded-full transition-all ${
-              activeTab === "map" ? "bg-white text-indigo-700 font-bold shadow-sm" : "text-slate-500 font-medium"
+              activeTab === "map" ? "bg-white text-indigo-600 font-bold shadow-sm" : "text-slate-500 font-medium"
             }`}
           >
             地図

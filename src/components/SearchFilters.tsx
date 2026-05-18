@@ -101,8 +101,8 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
                 onClick={() => set({ minCapacity: active ? null : opt.value })}
                 className={`shrink-0 text-xs font-semibold rounded-full px-3 py-1.5 border transition-colors ${
                   active
-                    ? "bg-indigo-600 text-white border-indigo-600"
-                    : "bg-white text-gray-700 border-gray-300 hover:border-indigo-400 hover:text-indigo-600"
+                    ? "bg-indigo-500 text-white border-indigo-500"
+                    : "bg-white text-gray-700 border-gray-300 hover:border-indigo-400 hover:text-indigo-500"
                 }`}
               >
                 {opt.label}
@@ -241,7 +241,7 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
       {/* Row 4: 件数 + 並び替え + お気に入り + 詳細トグル + クリア */}
       <div className="flex items-center justify-between text-sm gap-2">
         <span className="text-gray-600 shrink-0">
-          <span className="font-semibold text-indigo-600">{resultCount}</span> 件
+          <span className="font-semibold text-indigo-500">{resultCount}</span> 件
         </span>
         <div className="flex items-center gap-2 min-w-0 flex-wrap justify-end">
           <select
@@ -276,13 +276,13 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
             onClick={() => setIsAdvancedOpen((v) => !v)}
             className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold border transition-colors ${
               advancedActiveCount > 0
-                ? "bg-indigo-50 border-indigo-300 text-indigo-600"
-                : "bg-white border-gray-200 text-gray-500 hover:border-indigo-300 hover:text-indigo-600"
+                ? "bg-indigo-50 border-indigo-300 text-indigo-500"
+                : "bg-white border-gray-200 text-gray-500 hover:border-indigo-300 hover:text-indigo-500"
             }`}
           >
             <span>詳細</span>
             {advancedActiveCount > 0 && (
-              <span className="bg-indigo-600 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center leading-none">
+              <span className="bg-indigo-500 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center leading-none">
                 {advancedActiveCount}
               </span>
             )}
