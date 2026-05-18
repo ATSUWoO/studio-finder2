@@ -221,7 +221,7 @@ function HomePageInner() {
 
   return (
     <div className="flex flex-col h-dvh min-h-0">
-      <header className="bg-indigo-950 px-4 py-3 flex items-center gap-3 shrink-0">
+      <header className="px-4 py-3 flex items-center gap-3 shrink-0" style={{ background: "radial-gradient(ellipse at 44% 38%, #1E1B4B 0%, #06050F 100%)" }}>
         <div className="flex items-center gap-2.5">
           <img src="/icon.svg" alt="Studio Finder" className="w-8 h-8" />
           <span className="font-bold text-white tracking-tight">Studio Finder</span>
