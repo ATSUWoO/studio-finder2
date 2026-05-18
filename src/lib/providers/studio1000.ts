@@ -127,7 +127,7 @@ export class Studio1000Provider implements AvailabilityProvider {
         roomName: room.name,
         capacity: room.capacity,
         slots,
-        roomUrl: `https://m.studio1000.jp/room/${room.id}`,
+        roomUrl: `https://m.studio1000.jp/Studio/${room.id}`,
       })
     }
 
