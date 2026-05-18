@@ -2,6 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import dynamic from "next/dynamic"
+import Link from "next/link"
 import { useSearchParams, useRouter, usePathname } from "next/navigation"
 import { SearchFilters } from "@/lib/types"
 import { ProviderVenue } from "@/lib/providers/types"
@@ -228,6 +229,12 @@ function HomePageInner() {
         <span className="text-xs text-white/50 border border-white/20 rounded-full px-2.5 py-0.5">
           大阪市
         </span>
+        <Link
+          href="/about"
+          className="ml-auto text-xs text-white/40 hover:text-white/70 transition-colors"
+        >
+          About
+        </Link>
       </header>
 
       <div className="shrink-0">
@@ -301,6 +308,7 @@ function HomePageInner() {
           <StudioMap
             venues={mapVenues}
             selectedId={selectedVenueId}
+            isVisible={activeTab === "map"}
             onSelectVenue={(v) => {
               const firstCard = roomCards.find((rc) => rc.venue.venueId === v.id)
               if (firstCard) {

@@ -44,7 +44,6 @@ function countAdvancedActive(filters: SearchFilters): number {
   return [
     filters.maxPrice !== null,
     filters.durationFilter !== null,
-    filters.sortBy !== "default",
     filters.areaId !== null,
   ].filter(Boolean).length
 }
@@ -172,7 +171,7 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
         }`}
       >
         <div className="pt-1 pb-0.5 space-y-2.5">
-          {/* 料金 / コマ / 並び替え */}
+          {/* 料金 / コマ */}
           <div className="flex flex-wrap gap-2">
             <select
               value={filters.maxPrice ?? ""}
@@ -194,17 +193,6 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
               <option value="2h">2h連続</option>
               <option value="3h">3h連続</option>
               <option value="allnight">オールナイトのみ</option>
-            </select>
-
-            <select
-              value={filters.sortBy}
-              onChange={(e) => set({ sortBy: e.target.value as SortBy })}
-              className="text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
-            >
-              <option value="default">並び替え ▼</option>
-              <option value="priceAsc">安い順</option>
-              <option value="slotsDesc">空きが多い順</option>
-              <option value="nameAsc">名前順</option>
             </select>
           </div>
 
@@ -250,12 +238,23 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
         </div>
       </div>
 
-      {/* Row 4: 件数 + お気に入り + 詳細トグル + クリア */}
-      <div className="flex items-center justify-between text-sm">
-        <span className="text-gray-600">
-          <span className="font-semibold text-indigo-600">{resultCount}</span> 件が空いています
+      {/* Row 4: 件数 + 並び替え + お気に入り + 詳細トグル + クリア */}
+      <div className="flex items-center justify-between text-sm gap-2">
+        <span className="text-gray-600 shrink-0">
+          <span className="font-semibold text-indigo-600">{resultCount}</span> 件
         </span>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 min-w-0 flex-wrap justify-end">
+          <select
+            value={filters.sortBy}
+            onChange={(e) => set({ sortBy: e.target.value as SortBy })}
+            className="text-xs border border-gray-300 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+          >
+            <option value="default">並び替え ▼</option>
+            <option value="priceAsc">安い順</option>
+            <option value="slotsDesc">空きが多い順</option>
+            <option value="nameAsc">名前順</option>
+          </select>
+
           <button
             onClick={() => set({ favoritesOnly: !filters.favoritesOnly })}
             aria-pressed={filters.favoritesOnly}
