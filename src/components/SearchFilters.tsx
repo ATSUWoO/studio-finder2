@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { Search, Star, ChevronDown, SlidersHorizontal } from "lucide-react"
 import { SearchFilters, DurationFilter, SortBy } from "@/lib/types"
 import { formatHour, formatPrice } from "@/lib/utils"
 import { AREAS } from "@/lib/areas"
@@ -48,6 +49,31 @@ function countAdvancedActive(filters: SearchFilters): number {
   ].filter(Boolean).length
 }
 
+function GlassSelect({
+  value,
+  onChange,
+  children,
+  className = "",
+}: {
+  value: string
+  onChange: (v: string) => void
+  children: React.ReactNode
+  className?: string
+}) {
+  return (
+    <div className={`relative ${className}`}>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="glass-input w-full appearance-none rounded-xl px-3 py-2 pr-8 text-sm cursor-pointer"
+      >
+        {children}
+      </select>
+      <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/40" />
+    </div>
+  )
+}
+
 export default function SearchFiltersComponent({ filters, onChange, resultCount }: Props) {
   const set = (patch: Partial<SearchFilters>) => onChange({ ...filters, ...patch })
 
@@ -55,7 +81,7 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(() => advancedActiveCount > 0)
 
   const hasActiveFilters =
-    filters.query || filters.maxPrice !== null || filters.minCapacity !== null ||
+    !!filters.query || filters.maxPrice !== null || filters.minCapacity !== null ||
     filters.openHour !== null || filters.closeHour !== null || filters.durationFilter !== null ||
     filters.areaId !== null || filters.sortBy !== "default" || filters.favoritesOnly
 
@@ -88,10 +114,11 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
   }
 
   return (
-    <div className="bg-white border-b border-gray-200 px-4 pt-3 pb-2 space-y-2.5">
-      {/* Row 1: 定員 */}
+    <div className="px-4 pt-3 pb-3 space-y-2.5 border-b border-white/10">
+
+      {/* Row 1: 定員チップ */}
       <div className="flex items-center gap-2">
-        <span className="text-xs text-gray-500 shrink-0">定員</span>
+        <span className="text-xs text-white/50 shrink-0">定員</span>
         <div className="flex gap-2 overflow-x-auto pb-0.5 scrollbar-hide">
           {CAPACITY_OPTIONS.map((opt) => {
             const active = filters.minCapacity === opt.value
@@ -99,10 +126,8 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
               <button
                 key={opt.value}
                 onClick={() => set({ minCapacity: active ? null : opt.value })}
-                className={`shrink-0 text-xs font-semibold rounded-full px-3 py-1.5 border transition-colors ${
-                  active
-                    ? "bg-indigo-500 text-white border-indigo-500"
-                    : "bg-white text-gray-700 border-gray-300 hover:border-indigo-400 hover:text-indigo-500"
+                className={`shrink-0 text-xs font-semibold rounded-full px-3 py-1.5 transition-all ${
+                  active ? "glass-chip-active" : "glass-chip"
                 }`}
               >
                 {opt.label}
@@ -114,28 +139,28 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
 
       {/* Row 2: 開始〜終了時間 */}
       <div className="flex items-center gap-2">
-        <span className="text-xs text-gray-500 shrink-0">時間</span>
-        <select
-          value={filters.openHour ?? ""}
-          onChange={(e) => set({ openHour: e.target.value ? Number(e.target.value) : null })}
-          className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+        <span className="text-xs text-white/50 shrink-0">時間</span>
+        <GlassSelect
+          value={filters.openHour?.toString() ?? ""}
+          onChange={(v) => set({ openHour: v ? Number(v) : null })}
+          className="flex-1 min-w-0"
         >
-          <option value="">開始 ▼</option>
+          <option value="">開始</option>
           {HOUR_OPTIONS.map((h) => (
             <option key={h} value={h}>{formatHour(h)}</option>
           ))}
-        </select>
-        <span className="text-gray-400 text-sm">〜</span>
-        <select
-          value={filters.closeHour ?? ""}
-          onChange={(e) => set({ closeHour: e.target.value ? Number(e.target.value) : null })}
-          className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+        </GlassSelect>
+        <span className="text-white/30 text-sm shrink-0">〜</span>
+        <GlassSelect
+          value={filters.closeHour?.toString() ?? ""}
+          onChange={(v) => set({ closeHour: v ? Number(v) : null })}
+          className="flex-1 min-w-0"
         >
-          <option value="">終了 ▼</option>
+          <option value="">終了</option>
           {HOUR_OPTIONS.map((h) => (
             <option key={h} value={h}>{formatHour(h)}</option>
           ))}
-        </select>
+        </GlassSelect>
       </div>
 
       {/* Row 3: 日付 + テキスト検索 */}
@@ -145,26 +170,21 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
           value={filters.date}
           min={DEFAULT_DATE}
           onChange={(e) => set({ date: e.target.value })}
-          className="text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white shrink-0"
+          className="glass-input rounded-xl px-3 py-2 text-sm shrink-0"
         />
         <div className="relative flex-1">
-          <svg
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
-            fill="none" stroke="currentColor" viewBox="0 0 24 24"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/35" />
           <input
             type="text"
             placeholder="スタジオ名で検索"
             value={filters.query}
             onChange={(e) => set({ query: e.target.value })}
-            className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            className="glass-input w-full rounded-xl pl-9 pr-4 py-2 text-sm"
           />
         </div>
       </div>
 
-      {/* 詳細フィルタパネル（折りたたみ） */}
+      {/* 詳細フィルタパネル */}
       <div
         className={`overflow-hidden transition-all duration-200 ${
           isAdvancedOpen ? "max-h-64 opacity-100" : "max-h-0 opacity-0"
@@ -172,28 +192,27 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
       >
         <div className="pt-1 pb-0.5 space-y-2.5">
           {/* 料金 / コマ */}
-          <div className="flex flex-wrap gap-2">
-            <select
-              value={filters.maxPrice ?? ""}
-              onChange={(e) => set({ maxPrice: e.target.value ? Number(e.target.value) : null })}
-              className="text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+          <div className="flex gap-2">
+            <GlassSelect
+              value={filters.maxPrice?.toString() ?? ""}
+              onChange={(v) => set({ maxPrice: v ? Number(v) : null })}
+              className="flex-1"
             >
-              <option value="">料金(/時) ▼</option>
+              <option value="">料金(/時)</option>
               {PRICE_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>{opt.label}</option>
               ))}
-            </select>
-
-            <select
+            </GlassSelect>
+            <GlassSelect
               value={filters.durationFilter ?? ""}
-              onChange={(e) => set({ durationFilter: (e.target.value || null) as DurationFilter })}
-              className="text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+              onChange={(v) => set({ durationFilter: (v || null) as DurationFilter })}
+              className="flex-1"
             >
-              <option value="">コマ ▼</option>
+              <option value="">コマ</option>
               <option value="2h">2h連続</option>
               <option value="3h">3h連続</option>
               <option value="allnight">オールナイトのみ</option>
-            </select>
+            </GlassSelect>
           </div>
 
           {/* エリアチップ */}
@@ -204,10 +223,8 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
                 <button
                   key={a.id}
                   onClick={() => set({ areaId: active ? null : a.id })}
-                  className={`shrink-0 text-xs font-semibold rounded-full px-3 py-1.5 border transition-colors ${
-                    active
-                      ? "bg-indigo-600 text-white border-indigo-600"
-                      : "bg-white text-gray-700 border-gray-300 hover:border-indigo-400 hover:text-indigo-600"
+                  className={`shrink-0 text-xs font-semibold rounded-full px-3 py-1.5 transition-all ${
+                    active ? "glass-chip-active" : "glass-chip"
                   }`}
                 >
                   {a.label}
@@ -224,10 +241,8 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
                 <button
                   key={p.id}
                   onClick={() => togglePreset(p)}
-                  className={`shrink-0 text-xs font-semibold rounded-full px-3 py-1.5 border transition-colors ${
-                    active
-                      ? "bg-indigo-600 text-white border-indigo-600"
-                      : "bg-white text-gray-700 border-gray-300 hover:border-indigo-400 hover:text-indigo-600"
+                  className={`shrink-0 text-xs font-semibold rounded-full px-3 py-1.5 transition-all ${
+                    active ? "glass-chip-active" : "glass-chip"
                   }`}
                 >
                   {p.label}
@@ -239,65 +254,54 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
       </div>
 
       {/* Row 4: 件数 + 並び替え + お気に入り + 詳細トグル + クリア */}
-      <div className="flex items-center justify-between text-sm gap-2">
-        <span className="text-gray-600 shrink-0">
-          <span className="font-semibold text-indigo-500">{resultCount}</span> 件
+      <div className="flex items-center justify-between gap-2">
+        <span className="shrink-0 text-sm">
+          <span className="font-bold text-indigo-300 glow-text">{resultCount}</span>
+          <span className="text-white/40 ml-1">件</span>
         </span>
-        <div className="flex items-center gap-2 min-w-0 flex-wrap justify-end">
-          <select
+        <div className="flex items-center gap-1.5 min-w-0 flex-wrap justify-end">
+          <GlassSelect
             value={filters.sortBy}
-            onChange={(e) => set({ sortBy: e.target.value as SortBy })}
-            className="text-xs border border-gray-300 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+            onChange={(v) => set({ sortBy: v as SortBy })}
           >
-            <option value="default">並び替え ▼</option>
+            <option value="default">並び替え</option>
             <option value="priceAsc">安い順</option>
             <option value="slotsDesc">空きが多い順</option>
             <option value="nameAsc">名前順</option>
-          </select>
+          </GlassSelect>
 
           <button
             onClick={() => set({ favoritesOnly: !filters.favoritesOnly })}
             aria-pressed={filters.favoritesOnly}
             title={filters.favoritesOnly ? "お気に入りのみ表示中" : "お気に入りのみ表示"}
-            className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold border transition-colors ${
-              filters.favoritesOnly
-                ? "bg-yellow-50 border-yellow-300 text-yellow-600"
-                : "bg-white border-gray-200 text-gray-400 hover:border-yellow-300 hover:text-yellow-500"
+            className={`flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-semibold transition-all ${
+              filters.favoritesOnly ? "glass-chip-active" : "glass-chip"
             }`}
           >
-            <svg className="w-3.5 h-3.5" fill={filters.favoritesOnly ? "currentColor" : "none"} stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.783-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
-            </svg>
-            <span>お気に入り</span>
+            <Star className={`w-3.5 h-3.5 ${filters.favoritesOnly ? "fill-current" : ""}`} />
+            <span className="hidden sm:inline">お気に入り</span>
           </button>
 
           <button
             onClick={() => setIsAdvancedOpen((v) => !v)}
-            className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold border transition-colors ${
-              advancedActiveCount > 0
-                ? "bg-indigo-50 border-indigo-300 text-indigo-500"
-                : "bg-white border-gray-200 text-gray-500 hover:border-indigo-300 hover:text-indigo-500"
+            className={`flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-semibold transition-all ${
+              advancedActiveCount > 0 ? "glass-chip-active" : "glass-chip"
             }`}
           >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>詳細</span>
             {advancedActiveCount > 0 && (
-              <span className="bg-indigo-500 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center leading-none">
+              <span className="bg-indigo-400 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center leading-none">
                 {advancedActiveCount}
               </span>
             )}
-            <svg
-              className={`w-3 h-3 transition-transform duration-200 ${isAdvancedOpen ? "rotate-180" : ""}`}
-              fill="none" stroke="currentColor" viewBox="0 0 24 24"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-            </svg>
+            <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${isAdvancedOpen ? "rotate-180" : ""}`} />
           </button>
 
           {hasActiveFilters && (
             <button
               onClick={clearFilters}
-              className="text-gray-400 hover:text-gray-600 underline text-xs"
+              className="text-white/30 hover:text-white/60 underline text-xs transition-colors"
             >
               クリア
             </button>

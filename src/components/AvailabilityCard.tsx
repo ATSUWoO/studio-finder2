@@ -25,7 +25,7 @@ export default function AvailabilityCard({ venue, room, isSelected, onSelect, is
       className={cn(
         "group bg-white rounded-2xl border cursor-pointer transition-all duration-200 overflow-hidden",
         isSelected
-          ? "border-indigo-400 shadow-lg shadow-indigo-100 ring-2 ring-indigo-400"
+          ? "border-violet-400 shadow-xl shadow-violet-200/50 ring-2 ring-violet-400"
           : "border-gray-100 shadow-sm hover:border-indigo-300 hover:shadow-md hover:shadow-indigo-50"
       )}
     >

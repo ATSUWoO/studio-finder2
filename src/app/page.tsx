@@ -237,7 +237,7 @@ function HomePageInner() {
         </Link>
       </header>
 
-      <div className="shrink-0">
+      <div className="shrink-0" style={{ background: "radial-gradient(ellipse at 44% 38%, #1E1B4B 0%, #06050F 100%)" }}>
         <SearchFiltersComponent
           filters={filters}
           onChange={setFilters}
@@ -245,12 +245,12 @@ function HomePageInner() {
         />
       </div>
 
-      <div className="md:hidden shrink-0 px-4 py-2 bg-white border-b border-gray-100">
-        <div className="flex bg-slate-100 rounded-full p-1">
+      <div className="md:hidden shrink-0 px-4 pb-3" style={{ background: "radial-gradient(ellipse at 44% 38%, #1E1B4B 0%, #06050F 100%)" }}>
+        <div className="flex bg-white/10 rounded-full p-1 backdrop-blur-md border border-white/10">
           <button
             onClick={() => setActiveTab("list")}
             className={`flex-1 py-1.5 text-sm rounded-full transition-all ${
-              activeTab === "list" ? "bg-white text-indigo-600 font-bold shadow-sm" : "text-slate-500 font-medium"
+              activeTab === "list" ? "bg-white/20 text-white font-bold" : "text-white/50 font-medium"
             }`}
           >
             一覧
@@ -258,7 +258,7 @@ function HomePageInner() {
           <button
             onClick={() => setActiveTab("map")}
             className={`flex-1 py-1.5 text-sm rounded-full transition-all ${
-              activeTab === "map" ? "bg-white text-indigo-600 font-bold shadow-sm" : "text-slate-500 font-medium"
+              activeTab === "map" ? "bg-white/20 text-white font-bold" : "text-white/50 font-medium"
             }`}
           >
             地図
