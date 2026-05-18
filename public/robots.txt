@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /api/
+Allow: /
+
+# Sitemap は公開後に URL を確定して追記する
+# Sitemap: https://example.com/sitemap.xml
