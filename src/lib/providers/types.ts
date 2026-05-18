@@ -10,6 +10,7 @@ export interface ProviderRoom {
   roomName: string
   capacity: number | null
   slots: TimeSlot[]
+  roomUrl?: string
 }
 
 export interface ProviderVenue {
