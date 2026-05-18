@@ -2,12 +2,20 @@
 @import "leaflet/dist/leaflet.css";
 
 :root {
-  --background: #f8f9fa;
-  --foreground: #171717;
+  --background: #08071A;
+  --foreground: #f1f5f9;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color-scheme: dark;
 }
+
+select, input[type="date"], input[type="text"] {
+  color-scheme: dark;
+}
+
+/* スクロールバー非表示 */
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }

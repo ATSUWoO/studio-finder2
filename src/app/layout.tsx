@@ -9,8 +9,12 @@ const notoSansJP = Noto_Sans_JP({
 })
 
 export const metadata: Metadata = {
-  title: "ダンススタジオ検索 | 大阪市",
-  description: "大阪市内のダンス・レンタルスタジオを料金・定員・時間帯で検索",
+  title: "Studio Finder | 大阪のスタジオを一括検索",
+  description: "大阪市内のダンス・レンタルスタジオを料金・定員・時間帯で横断検索",
+  icons: {
+    icon: "/icon.svg",
+    apple: "/icon.svg",
+  },
 }
 
 export default function RootLayout({
@@ -20,7 +24,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ja" className="h-full">
-      <body className={`${notoSansJP.className} h-full antialiased`}>{children}</body>
+      <body className={`${notoSansJP.className} h-full antialiased bg-[#08071A] text-slate-100`}>
+        {children}
+      </body>
     </html>
   )
 }
