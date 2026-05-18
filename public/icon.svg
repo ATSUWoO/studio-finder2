@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <!-- 背景 -->
+  <rect width="512" height="512" rx="112" fill="#4F46E5"/>
+
+  <!-- 地図ピン（太め・中央上寄り） -->
+  <path d="M256 108
+    C217 108 185 140 185 179
+    C185 228 256 320 256 320
+    C256 320 327 228 327 179
+    C327 140 295 108 256 108Z"
+    fill="white"/>
+  <circle cx="256" cy="179" r="30" fill="#4F46E5"/>
+
+  <!-- 音波ライン（ピン下に3本の弧） -->
+  <!-- 内側の弧 -->
+  <path d="M210 360 Q256 340 302 360" stroke="white" stroke-width="18" stroke-linecap="round" fill="none" opacity="0.9"/>
+  <!-- 中間の弧 -->
+  <path d="M182 395 Q256 365 330 395" stroke="white" stroke-width="16" stroke-linecap="round" fill="none" opacity="0.6"/>
+  <!-- 外側の弧 -->
+  <path d="M156 430 Q256 392 356 430" stroke="white" stroke-width="14" stroke-linecap="round" fill="none" opacity="0.35"/>
+</svg>

@@ -144,3 +144,54 @@
 - `npm run new-provider foo "Foo Studio"` で関連ファイルが自動生成・登録される
 - 生成直後の dev server で `foo` プロバイダがエラーなく no-op として動く
 - `docs/ADD_PROVIDER.md` を読むだけで新プロバイダを追加できる
+
+---
+
+## ⑨ 公開前セキュリティ強化
+
+**目的**：本番公開時にセキュリティ上の問題を排除する。
+
+**やること**
+- [x] `next.config.ts` に HTTP セキュリティヘッダーを追加（CSP・X-Frame-Options・HSTS・X-Content-Type-Options・Referrer-Policy）
+- [x] `/api/debug/*` を削除または認証付きに変更（機密情報漏洩リスク）
+- [x] `robots.txt` を追加（`/api/*` をクロール禁止）
+- [x] `.env.example` を作成（環境変数の一覧化）
+
+**完了条件**
+- `npx tsc --noEmit` パス
+- ブラウザの開発者ツールでセキュリティヘッダーが確認できる
+- `/api/debug/studio1000` が本番から見えない（削除 or 401）
+
+---
+
+## ⑩ アイコン・ブランディング
+
+**目的**：ファビコン・PWA アイコン・OGP 画像を整備してブランドを確立する。
+
+**やること**
+- [ ] SVG アイコン作成（ミニマル幾何学：地図ピン × 音符/波形モチーフ、インディゴ系カラー）
+- [ ] `public/` に各サイズ PNG を生成（16x16 / 32x32 / 180x180 / 192x192 / 512x512）
+- [ ] `src/app/layout.tsx` の `metadata` に `icons` / `openGraph` / `twitter` を追加
+- [ ] `public/manifest.json` を作成（PWA 対応：アイコン・name・short_name・theme_color）
+- [ ] OGP 用画像（1200×630）をデザイン・配置
+
+**完了条件**
+- ブラウザのタブにカスタムアイコンが表示される
+- SNS シェア時に OGP 画像が表示される
+- モバイルで「ホーム画面に追加」するとアプリアイコンが表示される
+
+---
+
+## ⑪ パフォーマンス最適化
+
+**目的**：プロバイダ API 呼び出しを最小化し、UX を向上させる。
+
+**やること**
+- [ ] `next.config.ts` に `Cache-Control` ヘッダーを設定（`/api/availability` は `s-maxage=60, stale-while-revalidate=300`）
+- [ ] プロバイダ fetch の `revalidate` を統一（現在バラバラ）
+- [ ] `loading.tsx` を追加（スケルトン → 実データへの UX 改善）
+- [ ] `error.tsx` を追加（プロバイダエラー時に白画面にならないよう）
+
+**完了条件**
+- 2回目のアクセスが体感で明らかに速い
+- ネットワークエラー時に人間が読めるエラーメッセージが表示される
