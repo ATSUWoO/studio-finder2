@@ -89,6 +89,7 @@ export default function StudioMap({ venues, selectedId, onSelectVenue, onDeselec
     let initialized = false
 
     const doInit = async () => {
+      console.log("[StudioMap] doInit called", { initialized, destroyed, w: container.offsetWidth, h: container.offsetHeight })
       if (initialized || destroyed) return
       // コンテナが display:none 配下にある間はサイズが 0 → 可視になるまで待つ
       if (container.offsetWidth === 0 || container.offsetHeight === 0) return
@@ -96,6 +97,7 @@ export default function StudioMap({ venues, selectedId, onSelectVenue, onDeselec
 
       try {
         const L = await loadLeaflet()
+        console.log("[StudioMap] after loadLeaflet, destroyed:", destroyed)
         if (destroyed) return                 // Strict Mode cleanup が先に走った場合は中断
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -140,6 +142,7 @@ export default function StudioMap({ venues, selectedId, onSelectVenue, onDeselec
 
         mapRef.current = map
         clusterRef.current = cluster
+        console.log("[StudioMap] map created, size:", map.getSize(), "container:", container.offsetWidth, "x", container.offsetHeight)
         setMapReady(true)
       } catch (err) {
         console.error("[StudioMap] init failed:", err)
