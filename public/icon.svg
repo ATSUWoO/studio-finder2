@@ -1,21 +1,50 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
-  <!-- 背景 -->
-  <rect width="512" height="512" rx="112" fill="#4F46E5"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4338CA"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+    <!-- 前面アークの輝きグラデーション -->
+    <linearGradient id="frontGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.95)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0.7)"/>
+    </linearGradient>
+  </defs>
 
-  <!-- 地図ピン（太め・中央上寄り） -->
-  <path d="M256 108
-    C217 108 185 140 185 179
-    C185 228 256 320 256 320
-    C256 320 327 228 327 179
-    C327 140 295 108 256 108Z"
-    fill="white"/>
-  <circle cx="256" cy="179" r="30" fill="#4F46E5"/>
+  <!-- 背景：深インディゴ・グラデーション正方形 -->
+  <rect width="512" height="512" rx="108" fill="url(#bg)"/>
 
-  <!-- 音波ライン（ピン下に3本の弧） -->
-  <!-- 内側の弧 -->
-  <path d="M210 360 Q256 340 302 360" stroke="white" stroke-width="18" stroke-linecap="round" fill="none" opacity="0.9"/>
-  <!-- 中間の弧 -->
-  <path d="M182 395 Q256 365 330 395" stroke="white" stroke-width="16" stroke-linecap="round" fill="none" opacity="0.6"/>
-  <!-- 外側の弧 -->
-  <path d="M156 430 Q256 392 356 430" stroke="white" stroke-width="14" stroke-linecap="round" fill="none" opacity="0.35"/>
+  <!-- ===== プラットフォーム中心軸（極細・控えめ） ===== -->
+  <line x1="58" y1="256" x2="454" y2="256"
+        stroke="rgba(255,255,255,0.14)" stroke-width="2.5"/>
+
+  <!-- ===== トーラスリング ===== -->
+  <!-- 背面アーク（上半分・奥にある・透明度低め） -->
+  <path d="M 68 256 A 188 62 0 0 0 444 256"
+        stroke="rgba(255,255,255,0.22)" stroke-width="18"
+        stroke-linecap="round" fill="none"/>
+
+  <!-- 前面アーク（下半分・手前にある・鮮明） -->
+  <path d="M 68 256 A 188 62 0 0 1 444 256"
+        stroke="white" stroke-width="18"
+        stroke-linecap="round" fill="none"/>
+
+  <!-- ===== スタジオノード（背面・奥＝暗め） ===== -->
+  <!-- 左上ノード -->
+  <circle cx="90"  cy="224" r="11" fill="rgba(255,255,255,0.28)"/>
+  <!-- 中央上ノード（プラットフォーム頂点） -->
+  <circle cx="256" cy="194" r="13" fill="rgba(255,255,255,0.28)"/>
+  <!-- 右上ノード -->
+  <circle cx="422" cy="224" r="11" fill="rgba(255,255,255,0.28)"/>
+
+  <!-- ===== スタジオノード（前面・手前＝鮮明） ===== -->
+  <!-- 右下ノード -->
+  <circle cx="422" cy="288" r="11" fill="white"/>
+  <!-- 中央下ノード（メインハブ・やや大きく） -->
+  <circle cx="256" cy="318" r="15" fill="white"/>
+  <!-- 左下ノード -->
+  <circle cx="90"  cy="288" r="11" fill="white"/>
+
+  <!-- 中央ハブに細いリング（プラットフォームの核を表現） -->
+  <circle cx="256" cy="318" r="8" fill="#4338CA" opacity="0.85"/>
 </svg>
