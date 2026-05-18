@@ -1,50 +1,85 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#4338CA"/>
-      <stop offset="100%" stop-color="#1E1B4B"/>
+    <!-- 深宇宙バックグラウンド -->
+    <radialGradient id="bg" cx="44%" cy="38%">
+      <stop offset="0%"  stop-color="#1E1B4B"/>
+      <stop offset="100%" stop-color="#06050F"/>
+    </radialGradient>
+
+    <!-- トーラス本体グラデーション: 上=明るいインディゴ → 下=深ネイビー -->
+    <linearGradient id="tBody" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%"   stop-color="#A5B4FC" stop-opacity="0.95"/>
+      <stop offset="28%"  stop-color="#6366F1" stop-opacity="0.88"/>
+      <stop offset="65%"  stop-color="#3730A3" stop-opacity="0.90"/>
+      <stop offset="100%" stop-color="#1E1B4B" stop-opacity="0.96"/>
     </linearGradient>
-    <!-- 前面アークの輝きグラデーション -->
-    <linearGradient id="frontGlow" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="rgba(255,255,255,0.95)"/>
-      <stop offset="100%" stop-color="rgba(255,255,255,0.7)"/>
+
+    <!-- ガラスハイライト: 上面に白いグラデーション -->
+    <linearGradient id="tGlass" x1="0.45" y1="0" x2="0.55" y2="1">
+      <stop offset="0%"   stop-color="white" stop-opacity="0.40"/>
+      <stop offset="55%"  stop-color="white" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="white" stop-opacity="0"/>
     </linearGradient>
+
+    <!-- チューブ断面キャップ: 左上が明るい -->
+    <radialGradient id="cap" cx="36%" cy="25%" r="72%">
+      <stop offset="0%"   stop-color="#E0E7FF" stop-opacity="0.95"/>
+      <stop offset="45%"  stop-color="#818CF8" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#1E1B4B" stop-opacity="0.72"/>
+    </radialGradient>
+
+    <!-- ブラーフィルター: アンビエントグロー -->
+    <filter id="glow" x="-45%" y="-45%" width="190%" height="190%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+    <!-- ブラーフィルター: スペキュラ光沢 -->
+    <filter id="spec" x="-120%" y="-120%" width="340%" height="340%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
   </defs>
 
-  <!-- 背景：深インディゴ・グラデーション正方形 -->
+  <!-- 背景 -->
   <rect width="512" height="512" rx="108" fill="url(#bg)"/>
 
-  <!-- ===== プラットフォーム中心軸（極細・控えめ） ===== -->
-  <line x1="58" y1="256" x2="454" y2="256"
-        stroke="rgba(255,255,255,0.14)" stroke-width="2.5"/>
+  <!-- アンビエントグロー (ぼかしたインディゴ光がトーラスの後ろから滲み出る) -->
+  <path filter="url(#glow)" fill="#5855E8" opacity="0.42" fill-rule="evenodd" d="
+    M 61 258 A 195 82 0 0 1 451 258 A 195 82 0 0 1 61 258 Z
+    M 139 258 A 117 50 0 0 1 373 258 A 117 50 0 0 1 139 258 Z"/>
 
-  <!-- ===== トーラスリング ===== -->
-  <!-- 背面アーク（上半分・奥にある・透明度低め） -->
-  <path d="M 68 256 A 188 62 0 0 0 444 256"
-        stroke="rgba(255,255,255,0.22)" stroke-width="18"
-        stroke-linecap="round" fill="none"/>
+  <!-- トーラス本体 (evenodd で穴あきドーナツ形状) -->
+  <path fill="url(#tBody)" fill-rule="evenodd" d="
+    M 61 258 A 195 82 0 0 1 451 258 A 195 82 0 0 1 61 258 Z
+    M 139 258 A 117 50 0 0 1 373 258 A 117 50 0 0 1 139 258 Z"/>
 
-  <!-- 前面アーク（下半分・手前にある・鮮明） -->
-  <path d="M 68 256 A 188 62 0 0 1 444 256"
-        stroke="white" stroke-width="18"
-        stroke-linecap="round" fill="none"/>
+  <!-- ガラス上面ハイライト (ドーナツ上半分に白グラデーションを重ねる) -->
+  <path fill="url(#tGlass)" d="
+    M 61 258 A 195 82 0 0 1 451 258
+    L 373 258 A 117 50 0 0 0 139 258 L 61 258 Z"/>
 
-  <!-- ===== スタジオノード（背面・奥＝暗め） ===== -->
-  <!-- 左上ノード -->
-  <circle cx="90"  cy="224" r="11" fill="rgba(255,255,255,0.28)"/>
-  <!-- 中央上ノード（プラットフォーム頂点） -->
-  <circle cx="256" cy="194" r="13" fill="rgba(255,255,255,0.28)"/>
-  <!-- 右上ノード -->
-  <circle cx="422" cy="224" r="11" fill="rgba(255,255,255,0.28)"/>
+  <!-- 外縁リム: 上部 明るいエッジライン (ガラスのフレネル反射) -->
+  <path stroke="rgba(199,210,254,0.88)" stroke-width="1.5"
+    d="M 61 258 A 195 82 0 0 1 451 258"/>
+  <!-- 外縁リム: 下部 暗め -->
+  <path stroke="rgba(79,70,229,0.20)" stroke-width="1"
+    d="M 61 258 A 195 82 0 0 0 451 258"/>
 
-  <!-- ===== スタジオノード（前面・手前＝鮮明） ===== -->
-  <!-- 右下ノード -->
-  <circle cx="422" cy="288" r="11" fill="white"/>
-  <!-- 中央下ノード（メインハブ・やや大きく） -->
-  <circle cx="256" cy="318" r="15" fill="white"/>
-  <!-- 左下ノード -->
-  <circle cx="90"  cy="288" r="11" fill="white"/>
+  <!-- 内縁リム: 上部 屈折光 -->
+  <path stroke="rgba(165,180,252,0.62)" stroke-width="1.2"
+    d="M 139 258 A 117 50 0 0 1 373 258"/>
+  <!-- 内縁リム: 下部 暗め -->
+  <path stroke="rgba(55,48,163,0.28)" stroke-width="0.8"
+    d="M 139 258 A 117 50 0 0 0 373 258"/>
 
-  <!-- 中央ハブに細いリング（プラットフォームの核を表現） -->
-  <circle cx="256" cy="318" r="8" fill="#4338CA" opacity="0.85"/>
+  <!-- 左端チューブ断面 (円形チューブを斜めから見た楕円) -->
+  <ellipse cx="100" cy="258" rx="39" ry="17" fill="url(#cap)"/>
+  <!-- 右端チューブ断面 -->
+  <ellipse cx="412" cy="258" rx="39" ry="17" fill="url(#cap)"/>
+
+  <!-- スペキュラグリント: 左上から当たる光の柔らかな白い輝き -->
+  <ellipse cx="162" cy="206" rx="65" ry="22" fill="white" opacity="0.17"
+    filter="url(#spec)" transform="rotate(-22 162 206)"/>
+
+  <!-- ファインスパークル: 外縁上部の細い光沢線 -->
+  <path stroke="rgba(224,231,255,0.48)" stroke-width="0.7" stroke-linecap="round"
+    d="M 92 222 A 182 72 0 0 1 420 224"/>
 </svg>
