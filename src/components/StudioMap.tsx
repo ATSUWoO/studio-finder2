@@ -38,66 +38,80 @@ export default function StudioMap({ venues, selectedId, onSelectVenue, onDeselec
 
   useEffect(() => {
     if (typeof window === "undefined") return
-    if (!containerRef.current) return
-    if (mapRef.current) return
+    const container = containerRef.current
+    if (!container) return
 
-    ;(async () => {
-      const L = await import("leaflet")
-      // Leaflet の UMD 末尾が window.L = module.exports を設定する。
-      // ここで上書きすると markercluster が可変な module.exports ではなく
-      // ESM namespace を掴んでしまい markerClusterGroup の追加が無効になるため削除。
-      await import("leaflet.markercluster")
+    let initialized = false
 
-      // markerClusterGroup は window.L (= module.exports) に追加されている。
-      // ESM namespace の L にはないため window.L 経由で取得する。
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const Lmc = (window as any).L as typeof L & { markerClusterGroup: (opts?: object) => import("leaflet").MarkerClusterGroup }
+    const doInit = async () => {
+      if (initialized) return
+      // コンテナが display:none 配下にある間はサイズが 0 → 可視になるまで待つ
+      if (container.offsetWidth === 0 || container.offsetHeight === 0) return
+      initialized = true
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      delete (L.Icon.Default.prototype as any)._getIconUrl
-      L.Icon.Default.mergeOptions({
-        iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-        iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-        shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-      })
+      try {
+        const L = await import("leaflet")
+        await import("leaflet.markercluster")
 
-      const map = L.map(containerRef.current!, {
-        center: OSAKA_CENTER,
-        zoom: DEFAULT_ZOOM,
-        zoomControl: true,
-      })
-      map.on("click", () => { onDeselectRef.current?.() })
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const Lmc = (window as any).L as typeof L & { markerClusterGroup: (opts?: object) => import("leaflet").MarkerClusterGroup }
 
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-        maxZoom: 19,
-      }).addTo(map)
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        delete (L.Icon.Default.prototype as any)._getIconUrl
+        L.Icon.Default.mergeOptions({
+          iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
+          iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
+          shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+        })
 
-      const cluster = Lmc.markerClusterGroup({
-        showCoverageOnHover: false,
-        spiderfyOnMaxZoom: true,
-        zoomToBoundsOnClick: true,
-        disableClusteringAtZoom: DISABLE_CLUSTERING_AT_ZOOM,
-        maxClusterRadius: 40,
-        iconCreateFunction: (c: import("leaflet").MarkerCluster) => {
-          const count = c.getChildCount()
-          return L.divIcon({
-            html: `<div class="map-cluster"><span>${count}</span></div>`,
-            className: "map-cluster-wrapper",
-            iconSize: [36, 36],
-          })
-        },
-      })
-      map.addLayer(cluster)
+        const map = L.map(container, {
+          center: OSAKA_CENTER,
+          zoom: DEFAULT_ZOOM,
+          zoomControl: true,
+        })
+        map.on("click", () => { onDeselectRef.current?.() })
 
-      mapRef.current = map
-      clusterRef.current = cluster
-      setMapReady(true)
-    })().catch((err) => {
-      console.error("[StudioMap] init failed:", err)
-    })
+        L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+          maxZoom: 19,
+        }).addTo(map)
+
+        const cluster = Lmc.markerClusterGroup({
+          showCoverageOnHover: false,
+          spiderfyOnMaxZoom: true,
+          zoomToBoundsOnClick: true,
+          disableClusteringAtZoom: DISABLE_CLUSTERING_AT_ZOOM,
+          maxClusterRadius: 40,
+          iconCreateFunction: (c: import("leaflet").MarkerCluster) => {
+            const count = c.getChildCount()
+            return L.divIcon({
+              html: `<div class="map-cluster"><span>${count}</span></div>`,
+              className: "map-cluster-wrapper",
+              iconSize: [36, 36],
+            })
+          },
+        })
+        map.addLayer(cluster)
+
+        mapRef.current = map
+        clusterRef.current = cluster
+        setMapReady(true)
+      } catch (err) {
+        console.error("[StudioMap] init failed:", err)
+        initialized = false
+      }
+    }
+
+    // 即時試行（デスクトップはここで成功）
+    doInit()
+
+    // コンテナが 0→非 0 になった瞬間に再試行（モバイルのタブ切替対応）
+    const observer = new ResizeObserver(() => doInit())
+    observer.observe(container)
 
     return () => {
+      observer.disconnect()
+      initialized = false
       mapRef.current?.remove()
       mapRef.current = null
       clusterRef.current = null
