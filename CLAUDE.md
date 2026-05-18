@@ -32,7 +32,7 @@
 - **原因**: マップ初期化は async (`Promise.all([import("leaflet"), ...])`) なのに、マーカー追加の useEffect は `if (!mapRef.current) return` で早期離脱。venues データが先に到着すると一度抜けた後、deps が変わらず再実行されず、ピンが永遠に追加されない。
 - **対策**: `mapReady` という useState フラグを導入し、マップ初期化完了時にセット。マーカー追加・選択 effect の deps に含めて、マップ準備完了後に再実行されるようにする。
 
-### Next.js + leaflet プラグイン（leaflet.markercluster 等）で地図自体が消える
-- **原因**: Leaflet の UMD 末尾は `window.L = exports`（可変な `module.exports`）を自ら設定する。`(window as any).L = L` で ESM namespace（webpack が作る別オブジェクト）に上書きすると、markercluster factory が `window.L` に `markerClusterGroup` を追加しようとしても namespace への追加が無効になり、`L.markerClusterGroup` が undefined → 例外 → マップ初期化失敗。
-- **対策**: `window.L` を上書きしない（Leaflet が設定した `module.exports` のまま維持）。プラグイン import 後は `(window as any).L.markerClusterGroup(...)` で呼ぶ。async IIFE の例外は必ず `.catch(console.error)` でサーフェスする。
+### Next.js (Turbopack) + leaflet.markercluster で地図が表示されない
+- **原因**: Leaflet 1.9.4 の UMD は Turbopack/webpack の CJS モード（`factory(exports)`）では `window.L` を一切設定しない。一方 leaflet.markercluster の factory は `L` を bare グローバル変数として参照し（`var t = L.MarkerClusterGroup = L.FeatureGroup.extend({...`）、かつ `'use strict'` のため `undefined` にアクセスすると TypeError。この例外は try-catch に捕捉され `initialized = false` になりサイレント失敗する。
+- **対策**: Leaflet import 後に `{ ...(Lns as any) }` で plain mutable オブジェクトを作り `window.L` にセットしてから leaflet.markercluster を import する。markercluster は `window.L.markerClusterGroup = function(){...}` を追加するので、import 完了後は `L.markerClusterGroup(options)` で呼べる。async init の例外は `console.error` で必ずサーフェスする（`if (!destroyed)` で条件付きにしない）。
 

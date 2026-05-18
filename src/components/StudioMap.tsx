@@ -51,13 +51,23 @@ export default function StudioMap({ venues, selectedId, onSelectVenue, onDeselec
       initialized = true
 
       try {
-        const L = await import("leaflet")
+        const Lns = await import("leaflet")
         if (destroyed) return                 // Strict Mode cleanup が先に走った場合は中断
+
+        // In Turbopack/webpack CJS mode Leaflet never sets window.L.
+        // markercluster references bare global `L` and writes to it (strict mode),
+        // so we need a plain mutable object. Spread into {} so markercluster can extend it.
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const L = { ...(Lns as any) } as typeof Lns
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        ;(window as any).L = L
+
         await import("leaflet.markercluster")
         if (destroyed) return                 // 同上
 
+        // markercluster has added markerClusterGroup to window.L (= L)
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const Lmc = (window as any).L as typeof L & { markerClusterGroup: (opts?: object) => import("leaflet").MarkerClusterGroup }
+        const Lmc = L as typeof L & { markerClusterGroup: (opts?: object) => import("leaflet").MarkerClusterGroup }
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         delete (L.Icon.Default.prototype as any)._getIconUrl
@@ -103,8 +113,8 @@ export default function StudioMap({ venues, selectedId, onSelectVenue, onDeselec
         clusterRef.current = cluster
         setMapReady(true)
       } catch (err) {
-        if (!destroyed) console.error("[StudioMap] init failed:", err)
-        initialized = false
+        console.error("[StudioMap] init failed:", err)
+        if (!destroyed) initialized = false
       }
     }
 
