@@ -16,7 +16,7 @@ import { PROVIDER_LABELS } from "@/lib/providers/registry"
 
 const StudioMap = dynamic(() => import("@/components/StudioMap"), {
   ssr: false,
-  loading: () => <div className="w-full h-full bg-gray-100 animate-pulse" />,
+  loading: () => <div className="absolute inset-0 bg-gray-100 animate-pulse" />,
 })
 
 interface RoomCard {

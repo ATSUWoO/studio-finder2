@@ -186,7 +186,7 @@ export default function StudioMap({ venues, selectedId, onSelectVenue, onDeselec
   }, [selectedId, venues, mapReady])
 
   return (
-    <>
+    <div className="absolute inset-0">
       <style>{`
         .map-pin-wrapper {
           overflow: visible !important;
@@ -255,7 +255,7 @@ export default function StudioMap({ venues, selectedId, onSelectVenue, onDeselec
           background: #4f46e5;
         }
       `}</style>
-      <div ref={containerRef} className="w-full h-full" />
-    </>
+      <div ref={containerRef} className="absolute inset-0" />
+    </div>
   )
 }
