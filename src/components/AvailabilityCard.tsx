@@ -24,10 +24,9 @@ export default function AvailabilityCard({ venue, room, isSelected, onSelect, is
       onClick={onSelect}
       className={cn(
         "group rounded-2xl border cursor-pointer transition-all duration-200 overflow-hidden",
-        "bg-white/5 backdrop-blur-md",
         isSelected
-          ? "border-violet-400/60 shadow-xl shadow-violet-900/40 ring-2 ring-violet-400/60"
-          : "border-white/10 hover:border-indigo-400/40 hover:shadow-md hover:shadow-indigo-900/30"
+          ? "bg-indigo-950/80 border-violet-400/70 shadow-xl shadow-violet-900/50 ring-2 ring-violet-400/60"
+          : "bg-slate-900/70 border-slate-700/60 hover:border-indigo-500/50 hover:bg-slate-800/80 hover:shadow-lg hover:shadow-indigo-950/50"
       )}
     >
       <div className="p-4">
@@ -37,10 +36,10 @@ export default function AvailabilityCard({ venue, room, isSelected, onSelect, is
             <span className="inline-block text-[11px] bg-gradient-to-r from-indigo-500 to-violet-600 text-white rounded-md px-1.5 py-0.5 font-semibold tracking-wide mb-1">
               {PROVIDER_LABELS[venue.providerId] ?? venue.providerId}
             </span>
-            <h3 className="font-bold text-white text-base leading-snug truncate">
+            <h3 className="font-bold text-white text-base leading-snug truncate drop-shadow-sm">
               {room.roomName}
             </h3>
-            <p className="text-xs text-white/40 truncate mt-0.5">{venue.venueName}</p>
+            <p className="text-xs text-slate-400 truncate mt-0.5">{venue.venueName}</p>
           </div>
           {onToggleFavorite && (
             <button
@@ -63,7 +62,7 @@ export default function AvailabilityCard({ venue, room, isSelected, onSelect, is
 
         {/* Address */}
         {venue.address && (
-          <div className="flex items-center gap-1 text-xs text-white/35 mb-3">
+          <div className="flex items-center gap-1 text-xs text-slate-400 mb-3">
             <svg className="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                 d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
@@ -79,16 +78,16 @@ export default function AvailabilityCard({ venue, room, isSelected, onSelect, is
               <div className="flex items-baseline gap-0.5">
                 <span className="text-2xl font-bold text-indigo-300 leading-none">{formatPrice(minPrice)}</span>
                 {maxPrice !== null && maxPrice !== minPrice && (
-                  <span className="text-sm text-white/40">〜{formatPrice(maxPrice)}</span>
+                  <span className="text-sm text-slate-400">〜{formatPrice(maxPrice)}</span>
                 )}
-                <span className="text-xs text-white/40 ml-0.5">/時</span>
+                <span className="text-xs text-slate-400 ml-0.5">/時</span>
               </div>
             ) : (
-              <span className="text-sm text-white/40">料金未定</span>
+              <span className="text-sm text-slate-400">料金未定</span>
             )}
           </div>
           {room.capacity !== null && (
-            <span className="text-xs bg-white/8 text-white/50 border border-white/10 rounded-full px-2.5 py-1 font-medium">
+            <span className="text-xs bg-slate-800 text-slate-300 border border-slate-600/50 rounded-full px-2.5 py-1 font-medium">
               定員 {room.capacity}人
             </span>
           )}
@@ -102,8 +101,8 @@ export default function AvailabilityCard({ venue, room, isSelected, onSelect, is
               className={cn(
                 "text-xs rounded-md px-2 py-0.5 font-medium border",
                 slot.isAllnight
-                  ? "bg-violet-500/15 text-violet-300 border-violet-400/25"
-                  : "bg-white/6 text-white/60 border-white/10"
+                  ? "bg-violet-900/50 text-violet-200 border-violet-600/40"
+                  : "bg-slate-800 text-slate-200 border-slate-600/50"
               )}
             >
               {slot.start}〜{slot.end}
@@ -111,7 +110,7 @@ export default function AvailabilityCard({ venue, room, isSelected, onSelect, is
             </span>
           ))}
           {room.slots.length > 8 && (
-            <span className="text-xs text-white/30 self-center">
+            <span className="text-xs text-slate-400 self-center">
               +{room.slots.length - 8}件
             </span>
           )}
@@ -119,7 +118,7 @@ export default function AvailabilityCard({ venue, room, isSelected, onSelect, is
       </div>
 
       {(room.roomUrl ?? venue.sourceUrl) && (
-        <div className="border-t border-white/8 px-4 py-2.5 flex justify-end">
+        <div className="border-t border-slate-700/50 px-4 py-2.5 flex justify-end">
           <a
             href={room.roomUrl ?? venue.sourceUrl!}
             target="_blank"

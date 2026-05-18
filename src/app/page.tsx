@@ -105,16 +105,16 @@ function MapBottomSheet({ venue, onClose, onViewInList }: { venue: ProviderVenue
 
 function SkeletonCard() {
   return (
-    <div className="rounded-2xl border border-white/8 overflow-hidden animate-pulse bg-white/4">
+    <div className="rounded-2xl border border-slate-700/50 overflow-hidden animate-pulse bg-slate-900/60">
       <div className="p-4 space-y-3">
-        <div className="h-4 bg-white/8 rounded-md w-1/4" />
-        <div className="h-5 bg-white/8 rounded-md w-3/4" />
-        <div className="h-3 bg-white/6 rounded-md w-1/2" />
-        <div className="h-8 bg-white/8 rounded-md w-1/3" />
+        <div className="h-4 bg-slate-700/60 rounded-md w-1/4" />
+        <div className="h-5 bg-slate-700/60 rounded-md w-3/4" />
+        <div className="h-3 bg-slate-700/40 rounded-md w-1/2" />
+        <div className="h-8 bg-slate-700/60 rounded-md w-1/3" />
         <div className="flex gap-1.5 mt-1">
-          <div className="h-5 bg-white/6 rounded-md w-20" />
-          <div className="h-5 bg-white/6 rounded-md w-20" />
-          <div className="h-5 bg-white/6 rounded-md w-20" />
+          <div className="h-5 bg-slate-700/40 rounded-md w-20" />
+          <div className="h-5 bg-slate-700/40 rounded-md w-20" />
+          <div className="h-5 bg-slate-700/40 rounded-md w-20" />
         </div>
       </div>
     </div>
@@ -269,7 +269,7 @@ function HomePageInner() {
       <div className="flex flex-1 overflow-hidden">
         <div
           className={`w-full md:w-80 lg:w-96 shrink-0 overflow-y-auto ${activeTab === "map" ? "hidden md:block" : ""}`}
-          style={{ background: "radial-gradient(ellipse at 44% 38%, #1E1B4B 0%, #06050F 100%)" }}
+          style={{ background: "radial-gradient(ellipse at 44% 38%, #12103A 0%, #080612 100%)" }}
         >
           <div className="p-3 space-y-2.5">
             {loading ? (
