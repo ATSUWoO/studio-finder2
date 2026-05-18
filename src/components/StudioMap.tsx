@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import "leaflet/dist/leaflet.css"
 import "leaflet.markercluster/dist/MarkerCluster.css"
 import "leaflet.markercluster/dist/MarkerCluster.Default.css"
 
@@ -26,6 +27,28 @@ type LeafletModule = typeof import("leaflet")
 type LMap = ReturnType<LeafletModule["map"]>
 type LMarker = ReturnType<LeafletModule["marker"]>
 type LMarkerClusterGroup = import("leaflet").MarkerClusterGroup
+type LWithCluster = LeafletModule & { markerClusterGroup: (opts?: object) => LMarkerClusterGroup }
+
+// Module-level singleton: Leaflet + markercluster load exactly once even under React Strict Mode.
+// Problem: markercluster's factory runs only on first import() and mutates window.L.
+// If doInit() runs twice (Strict Mode), the second run creates a new spread but the cached
+// markercluster never re-runs → markerClusterGroup is undefined → TypeError → map never shows.
+let _leafletPromise: Promise<LWithCluster> | null = null
+
+function loadLeaflet(): Promise<LWithCluster> {
+  if (_leafletPromise) return _leafletPromise
+  return (_leafletPromise = (async () => {
+    const Lns = await import("leaflet")
+    // Spread into a plain mutable object so markercluster can write to it in strict mode
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const L = { ...(Lns as any) } as LWithCluster
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ;(window as any).L = L
+    await import("leaflet.markercluster")
+    // markercluster has now added markerClusterGroup to L (= window.L)
+    return L
+  })())
+}
 
 export default function StudioMap({ venues, selectedId, onSelectVenue, onDeselect }: Props) {
   const mapRef = useRef<LMap | null>(null)
@@ -51,23 +74,8 @@ export default function StudioMap({ venues, selectedId, onSelectVenue, onDeselec
       initialized = true
 
       try {
-        const Lns = await import("leaflet")
+        const L = await loadLeaflet()
         if (destroyed) return                 // Strict Mode cleanup が先に走った場合は中断
-
-        // In Turbopack/webpack CJS mode Leaflet never sets window.L.
-        // markercluster references bare global `L` and writes to it (strict mode),
-        // so we need a plain mutable object. Spread into {} so markercluster can extend it.
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const L = { ...(Lns as any) } as typeof Lns
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        ;(window as any).L = L
-
-        await import("leaflet.markercluster")
-        if (destroyed) return                 // 同上
-
-        // markercluster has added markerClusterGroup to window.L (= L)
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const Lmc = L as typeof L & { markerClusterGroup: (opts?: object) => import("leaflet").MarkerClusterGroup }
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         delete (L.Icon.Default.prototype as any)._getIconUrl
@@ -92,7 +100,7 @@ export default function StudioMap({ venues, selectedId, onSelectVenue, onDeselec
           maxZoom: 19,
         }).addTo(map)
 
-        const cluster = Lmc.markerClusterGroup({
+        const cluster = L.markerClusterGroup({
           showCoverageOnHover: false,
           spiderfyOnMaxZoom: true,
           zoomToBoundsOnClick: true,

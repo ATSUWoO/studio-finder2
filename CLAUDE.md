@@ -33,6 +33,7 @@
 - **対策**: `mapReady` という useState フラグを導入し、マップ初期化完了時にセット。マーカー追加・選択 effect の deps に含めて、マップ準備完了後に再実行されるようにする。
 
 ### Next.js (Turbopack) + leaflet.markercluster で地図が表示されない
-- **原因**: Leaflet 1.9.4 の UMD は Turbopack/webpack の CJS モード（`factory(exports)`）では `window.L` を一切設定しない。一方 leaflet.markercluster の factory は `L` を bare グローバル変数として参照し（`var t = L.MarkerClusterGroup = L.FeatureGroup.extend({...`）、かつ `'use strict'` のため `undefined` にアクセスすると TypeError。この例外は try-catch に捕捉され `initialized = false` になりサイレント失敗する。
-- **対策**: Leaflet import 後に `{ ...(Lns as any) }` で plain mutable オブジェクトを作り `window.L` にセットしてから leaflet.markercluster を import する。markercluster は `window.L.markerClusterGroup = function(){...}` を追加するので、import 完了後は `L.markerClusterGroup(options)` で呼べる。async init の例外は `console.error` で必ずサーフェスする（`if (!destroyed)` で条件付きにしない）。
+- **原因①**: Leaflet 1.9.4 の UMD は Turbopack/webpack の CJS モード（`factory(exports)`）では `window.L` を一切設定しない。leaflet.markercluster の factory は `L` を bare グローバル変数として参照し strict mode で書き込む。`window.L` が未設定のまま markercluster を import すると TypeError → サイレント失敗。また、`leaflet/dist/leaflet.css` が未インポートだと JS は動くが地図が真っ白になる。
+- **原因②（React Strict Mode）**: markercluster の factory は **モジュールキャッシュにより1回しか実行されない**。Strict Mode では doInit() が2回走るため、2回目は新しいスプレッドオブジェクトを `window.L` にセットするが、markercluster の factory が再実行されず `markerClusterGroup` が undefined → TypeError → 地図が表示されない。
+- **対策**: `leaflet/dist/leaflet.css` をインポート追加。`loadLeaflet()` をモジュールスコープの Promise シングルトンとして定義し、Leaflet と markercluster のロードを1回だけ行う。`doInit()` 内では `await loadLeaflet()` で同じ結果を再利用し、`L.markerClusterGroup(options)` で呼ぶ。
 
