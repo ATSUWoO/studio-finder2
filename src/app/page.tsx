@@ -269,7 +269,7 @@ function HomePageInner() {
       <div className="flex flex-1 overflow-hidden">
         <div
           className={`w-full md:w-80 lg:w-96 shrink-0 overflow-y-auto ${activeTab === "map" ? "hidden md:block" : ""}`}
-          style={{ background: "radial-gradient(ellipse at 44% 38%, #12103A 0%, #080612 100%)" }}
+          style={{ background: "#0a0818" }}
         >
           <div className="p-3 space-y-2.5">
             {loading ? (
