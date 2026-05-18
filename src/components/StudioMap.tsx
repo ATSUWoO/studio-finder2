@@ -41,17 +41,20 @@ export default function StudioMap({ venues, selectedId, onSelectVenue, onDeselec
     const container = containerRef.current
     if (!container) return
 
+    let destroyed = false
     let initialized = false
 
     const doInit = async () => {
-      if (initialized) return
+      if (initialized || destroyed) return
       // コンテナが display:none 配下にある間はサイズが 0 → 可視になるまで待つ
       if (container.offsetWidth === 0 || container.offsetHeight === 0) return
       initialized = true
 
       try {
         const L = await import("leaflet")
+        if (destroyed) return                 // Strict Mode cleanup が先に走った場合は中断
         await import("leaflet.markercluster")
+        if (destroyed) return                 // 同上
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const Lmc = (window as any).L as typeof L & { markerClusterGroup: (opts?: object) => import("leaflet").MarkerClusterGroup }
@@ -69,6 +72,9 @@ export default function StudioMap({ venues, selectedId, onSelectVenue, onDeselec
           zoom: DEFAULT_ZOOM,
           zoomControl: true,
         })
+
+        if (destroyed) { map.remove(); return } // map 生成後に cleanup が走った場合
+
         map.on("click", () => { onDeselectRef.current?.() })
 
         L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
@@ -97,7 +103,7 @@ export default function StudioMap({ venues, selectedId, onSelectVenue, onDeselec
         clusterRef.current = cluster
         setMapReady(true)
       } catch (err) {
-        console.error("[StudioMap] init failed:", err)
+        if (!destroyed) console.error("[StudioMap] init failed:", err)
         initialized = false
       }
     }
@@ -110,6 +116,7 @@ export default function StudioMap({ venues, selectedId, onSelectVenue, onDeselec
     observer.observe(container)
 
     return () => {
+      destroyed = true          // 進行中の async init をキャンセル
       observer.disconnect()
       initialized = false
       mapRef.current?.remove()
