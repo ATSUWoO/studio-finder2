@@ -24,8 +24,8 @@ const securityHeaders = [
     key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
-      // Leaflet の地図タイル（OpenStreetMap）
-      "img-src 'self' data: https://*.tile.openstreetmap.org https://unpkg.com",
+      // Leaflet の地図タイル（OpenStreetMap・CARTO）
+      "img-src 'self' data: https://*.tile.openstreetmap.org https://unpkg.com https://*.basemaps.cartocdn.com",
       // Google Fonts
       "font-src 'self' https://fonts.gstatic.com",
       // Next.js の style-in-js / Leaflet がインライン style を使用するため unsafe-inline が必要
@@ -34,7 +34,7 @@ const securityHeaders = [
       // nonce ベース CSP へは将来移行を検討
       "script-src 'self' 'unsafe-eval' 'unsafe-inline'",
       // API / Leaflet タイル取得先
-      "connect-src 'self' https://api.m.studio1000.jp https://*.tile.openstreetmap.org",
+      "connect-src 'self' https://api.m.studio1000.jp https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com",
       "frame-ancestors 'none'",
     ].join("; "),
   },
