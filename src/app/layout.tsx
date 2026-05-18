@@ -24,9 +24,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ja" className="h-full">
-      <body className={`${notoSansJP.className} h-full antialiased bg-[#08071A] text-slate-100`}>
-        {children}
-      </body>
+      <body className={`${notoSansJP.className} h-full antialiased`}>{children}</body>
     </html>
   )
 }

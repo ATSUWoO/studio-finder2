@@ -49,12 +49,6 @@ function countAdvancedActive(filters: SearchFilters): number {
   ].filter(Boolean).length
 }
 
-const chipBase = "shrink-0 text-xs font-semibold rounded-full px-3 py-1.5 border transition-colors"
-const chipInactive = "bg-[#13112B] text-slate-300 border-indigo-900/40 hover:border-indigo-500/40 hover:text-indigo-300"
-const chipActive = "bg-indigo-600 text-white border-indigo-600"
-
-const selectClass = "text-sm border border-indigo-900/50 rounded-lg px-2 py-1.5 bg-[#08071A] text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500"
-
 export default function SearchFiltersComponent({ filters, onChange, resultCount }: Props) {
   const set = (patch: Partial<SearchFilters>) => onChange({ ...filters, ...patch })
 
@@ -95,10 +89,10 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
   }
 
   return (
-    <div className="bg-[#0D0B22] border-b border-indigo-500/10 px-4 pt-3 pb-2 space-y-2.5">
+    <div className="bg-white border-b border-gray-200 px-4 pt-3 pb-2 space-y-2.5">
       {/* Row 1: 定員 */}
       <div className="flex items-center gap-2">
-        <span className="text-xs text-slate-500 shrink-0">定員</span>
+        <span className="text-xs text-gray-500 shrink-0">定員</span>
         <div className="flex gap-2 overflow-x-auto pb-0.5 scrollbar-hide">
           {CAPACITY_OPTIONS.map((opt) => {
             const active = filters.minCapacity === opt.value
@@ -106,7 +100,11 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
               <button
                 key={opt.value}
                 onClick={() => set({ minCapacity: active ? null : opt.value })}
-                className={`${chipBase} ${active ? chipActive : chipInactive}`}
+                className={`shrink-0 text-xs font-semibold rounded-full px-3 py-1.5 border transition-colors ${
+                  active
+                    ? "bg-indigo-600 text-white border-indigo-600"
+                    : "bg-white text-gray-700 border-gray-300 hover:border-indigo-400 hover:text-indigo-600"
+                }`}
               >
                 {opt.label}
               </button>
@@ -117,22 +115,22 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
 
       {/* Row 2: 開始〜終了時間 */}
       <div className="flex items-center gap-2">
-        <span className="text-xs text-slate-500 shrink-0">時間</span>
+        <span className="text-xs text-gray-500 shrink-0">時間</span>
         <select
           value={filters.openHour ?? ""}
           onChange={(e) => set({ openHour: e.target.value ? Number(e.target.value) : null })}
-          className={selectClass}
+          className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
         >
           <option value="">開始 ▼</option>
           {HOUR_OPTIONS.map((h) => (
             <option key={h} value={h}>{formatHour(h)}</option>
           ))}
         </select>
-        <span className="text-slate-600 text-sm">〜</span>
+        <span className="text-gray-400 text-sm">〜</span>
         <select
           value={filters.closeHour ?? ""}
           onChange={(e) => set({ closeHour: e.target.value ? Number(e.target.value) : null })}
-          className={selectClass}
+          className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
         >
           <option value="">終了 ▼</option>
           {HOUR_OPTIONS.map((h) => (
@@ -148,11 +146,11 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
           value={filters.date}
           min={DEFAULT_DATE}
           onChange={(e) => set({ date: e.target.value })}
-          className={`${selectClass} shrink-0`}
+          className="text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white shrink-0"
         />
         <div className="relative flex-1">
           <svg
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500"
+            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
             fill="none" stroke="currentColor" viewBox="0 0 24 24"
           >
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -162,7 +160,7 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
             placeholder="スタジオ名で検索"
             value={filters.query}
             onChange={(e) => set({ query: e.target.value })}
-            className={`w-full pl-9 pr-4 py-2 border border-indigo-900/50 rounded-lg text-sm bg-[#08071A] text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500`}
+            className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
           />
         </div>
       </div>
@@ -179,7 +177,7 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
             <select
               value={filters.maxPrice ?? ""}
               onChange={(e) => set({ maxPrice: e.target.value ? Number(e.target.value) : null })}
-              className={selectClass}
+              className="text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
             >
               <option value="">料金(/時) ▼</option>
               {PRICE_OPTIONS.map((opt) => (
@@ -190,7 +188,7 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
             <select
               value={filters.durationFilter ?? ""}
               onChange={(e) => set({ durationFilter: (e.target.value || null) as DurationFilter })}
-              className={selectClass}
+              className="text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
             >
               <option value="">コマ ▼</option>
               <option value="2h">2h連続</option>
@@ -201,7 +199,7 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
             <select
               value={filters.sortBy}
               onChange={(e) => set({ sortBy: e.target.value as SortBy })}
-              className={selectClass}
+              className="text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
             >
               <option value="default">並び替え ▼</option>
               <option value="priceAsc">安い順</option>
@@ -218,7 +216,11 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
                 <button
                   key={a.id}
                   onClick={() => set({ areaId: active ? null : a.id })}
-                  className={`${chipBase} ${active ? chipActive : chipInactive}`}
+                  className={`shrink-0 text-xs font-semibold rounded-full px-3 py-1.5 border transition-colors ${
+                    active
+                      ? "bg-indigo-600 text-white border-indigo-600"
+                      : "bg-white text-gray-700 border-gray-300 hover:border-indigo-400 hover:text-indigo-600"
+                  }`}
                 >
                   {a.label}
                 </button>
@@ -234,7 +236,11 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
                 <button
                   key={p.id}
                   onClick={() => togglePreset(p)}
-                  className={`${chipBase} ${active ? chipActive : chipInactive}`}
+                  className={`shrink-0 text-xs font-semibold rounded-full px-3 py-1.5 border transition-colors ${
+                    active
+                      ? "bg-indigo-600 text-white border-indigo-600"
+                      : "bg-white text-gray-700 border-gray-300 hover:border-indigo-400 hover:text-indigo-600"
+                  }`}
                 >
                   {p.label}
                 </button>
@@ -246,8 +252,8 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
 
       {/* Row 4: 件数 + お気に入り + 詳細トグル + クリア */}
       <div className="flex items-center justify-between text-sm">
-        <span className="text-slate-500">
-          <span className="font-semibold text-indigo-400">{resultCount}</span> 件が空いています
+        <span className="text-gray-600">
+          <span className="font-semibold text-indigo-600">{resultCount}</span> 件が空いています
         </span>
         <div className="flex items-center gap-2">
           <button
@@ -256,8 +262,8 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
             title={filters.favoritesOnly ? "お気に入りのみ表示中" : "お気に入りのみ表示"}
             className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold border transition-colors ${
               filters.favoritesOnly
-                ? "bg-yellow-400/10 border-yellow-500/40 text-yellow-400"
-                : "bg-[#13112B] border-indigo-900/40 text-slate-500 hover:border-yellow-500/30 hover:text-yellow-400"
+                ? "bg-yellow-50 border-yellow-300 text-yellow-600"
+                : "bg-white border-gray-200 text-gray-400 hover:border-yellow-300 hover:text-yellow-500"
             }`}
           >
             <svg className="w-3.5 h-3.5" fill={filters.favoritesOnly ? "currentColor" : "none"} stroke="currentColor" viewBox="0 0 24 24">
@@ -271,8 +277,8 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
             onClick={() => setIsAdvancedOpen((v) => !v)}
             className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold border transition-colors ${
               advancedActiveCount > 0
-                ? "bg-indigo-900/40 border-indigo-500/40 text-indigo-300"
-                : "bg-[#13112B] border-indigo-900/40 text-slate-500 hover:border-indigo-500/30 hover:text-indigo-300"
+                ? "bg-indigo-50 border-indigo-300 text-indigo-600"
+                : "bg-white border-gray-200 text-gray-500 hover:border-indigo-300 hover:text-indigo-600"
             }`}
           >
             <span>詳細</span>
@@ -292,7 +298,7 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
           {hasActiveFilters && (
             <button
               onClick={clearFilters}
-              className="text-slate-600 hover:text-slate-400 underline text-xs transition-colors"
+              className="text-gray-400 hover:text-gray-600 underline text-xs"
             >
               クリア
             </button>
