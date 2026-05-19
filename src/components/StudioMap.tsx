@@ -79,6 +79,7 @@ export default function StudioMap({ venues, selectedId, onSelectVenue, onDeselec
 
     let destroyed = false
     let initialized = false
+    let themeObserver: MutationObserver | null = null
 
     const doInit = async () => {
       if (initialized || destroyed) return
@@ -108,10 +109,20 @@ export default function StudioMap({ venues, selectedId, onSelectVenue, onDeselec
 
         map.on("click", () => { onDeselectRef.current?.() })
 
-        L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-          maxZoom: 19,
-        }).addTo(map)
+        const tileAttrib = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+        const isLight = () => document.documentElement.getAttribute("data-theme") === "light"
+        const darkTile = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+        const lightTile = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+
+        let tileLayer = L.tileLayer(isLight() ? lightTile : darkTile, { attribution: tileAttrib, maxZoom: 19 }).addTo(map)
+
+        // テーマ変更を検知してタイルを切り替える
+        themeObserver = new MutationObserver(() => {
+          if (destroyed) return
+          tileLayer.remove()
+          tileLayer = L.tileLayer(isLight() ? lightTile : darkTile, { attribution: tileAttrib, maxZoom: 19 }).addTo(map)
+        })
+        themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] })
 
         const cluster = L.markerClusterGroup({
           showCoverageOnHover: false,
@@ -149,6 +160,7 @@ export default function StudioMap({ venues, selectedId, onSelectVenue, onDeselec
     return () => {
       destroyed = true          // 進行中の async init をキャンセル
       observer.disconnect()
+      themeObserver?.disconnect()
       initialized = false
       mapRef.current?.remove()
       mapRef.current = null
@@ -248,15 +260,15 @@ export default function StudioMap({ venues, selectedId, onSelectVenue, onDeselec
           bottom: 0;
           left: 0;
           transform: translateX(-50%);
-          background: rgba(14, 11, 40, 0.9);
-          border: 1.5px solid rgba(129, 140, 248, 0.6);
+          background: var(--sf-pin-bg);
+          border: 1.5px solid var(--sf-pin-border);
           border-radius: 8px;
           padding: 4px 8px;
           font-size: 11px;
           font-weight: 600;
-          color: rgba(199, 210, 254, 0.95);
+          color: var(--sf-pin-text);
           white-space: nowrap;
-          box-shadow: 0 2px 12px rgba(0,0,0,0.5);
+          box-shadow: 0 2px 12px rgba(0,0,0,0.3);
           cursor: pointer;
           transition: all 0.2s;
           backdrop-filter: blur(8px);
@@ -269,7 +281,7 @@ export default function StudioMap({ venues, selectedId, onSelectVenue, onDeselec
           transform: translateX(-50%);
           border-left: 6px solid transparent;
           border-right: 6px solid transparent;
-          border-top: 6px solid rgba(129, 140, 248, 0.6);
+          border-top: 6px solid var(--sf-pin-border);
         }
         @keyframes map-pin-pulse {
           0%, 100% { box-shadow: 0 2px 12px rgba(0,0,0,0.5), 0 0 0 0 rgba(99,102,241,0.6); }

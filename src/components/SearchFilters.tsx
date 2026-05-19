@@ -69,7 +69,10 @@ function GlassSelect({
       >
         {children}
       </select>
-      <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/40" />
+      <ChevronDown
+        className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5"
+        style={{ color: "var(--sf-label-text)" }}
+      />
     </div>
   )
 }
@@ -114,11 +117,14 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
   }
 
   return (
-    <div className="px-4 pt-3 pb-3 space-y-2.5 border-b border-white/10">
+    <div
+      className="px-4 pt-3 pb-3 space-y-2.5"
+      style={{ borderBottom: "1px solid var(--sf-filter-border)" }}
+    >
 
       {/* Row 1: 定員チップ */}
       <div className="flex items-center gap-2">
-        <span className="text-xs text-white/50 shrink-0">定員</span>
+        <span className="text-xs shrink-0" style={{ color: "var(--sf-label-text)" }}>定員</span>
         <div className="flex gap-2 overflow-x-auto pb-0.5 scrollbar-hide">
           {CAPACITY_OPTIONS.map((opt) => {
             const active = filters.minCapacity === opt.value
@@ -139,7 +145,7 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
 
       {/* Row 2: 開始〜終了時間 */}
       <div className="flex items-center gap-2">
-        <span className="text-xs text-white/50 shrink-0">時間</span>
+        <span className="text-xs shrink-0" style={{ color: "var(--sf-label-text)" }}>時間</span>
         <GlassSelect
           value={filters.openHour?.toString() ?? ""}
           onChange={(v) => set({ openHour: v ? Number(v) : null })}
@@ -150,7 +156,7 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
             <option key={h} value={h}>{formatHour(h)}</option>
           ))}
         </GlassSelect>
-        <span className="text-white/30 text-sm shrink-0">〜</span>
+        <span className="text-sm shrink-0" style={{ color: "var(--sf-clear-text)" }}>〜</span>
         <GlassSelect
           value={filters.closeHour?.toString() ?? ""}
           onChange={(v) => set({ closeHour: v ? Number(v) : null })}
@@ -173,7 +179,10 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
           className="glass-input rounded-xl px-3 py-2 text-sm shrink-0"
         />
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/35" />
+          <Search
+            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4"
+            style={{ color: "var(--sf-glass-placeholder)" }}
+          />
           <input
             type="text"
             placeholder="スタジオ名で検索"
@@ -256,8 +265,8 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
       {/* Row 4: 件数 + 並び替え + お気に入り + 詳細トグル + クリア */}
       <div className="flex items-center justify-between gap-2">
         <span className="shrink-0 text-sm">
-          <span className="font-bold text-indigo-300 glow-text">{resultCount}</span>
-          <span className="text-white/40 ml-1">件</span>
+          <span className="font-bold glow-text" style={{ color: "var(--sf-count-text)" }}>{resultCount}</span>
+          <span className="ml-1" style={{ color: "var(--sf-count-meta)" }}>件</span>
         </span>
         <div className="flex items-center gap-1.5 min-w-0 flex-wrap justify-end">
           <GlassSelect
@@ -301,7 +310,8 @@ export default function SearchFiltersComponent({ filters, onChange, resultCount 
           {hasActiveFilters && (
             <button
               onClick={clearFilters}
-              className="text-white/30 hover:text-white/60 underline text-xs transition-colors"
+              className="underline text-xs transition-colors"
+              style={{ color: "var(--sf-clear-text)" }}
             >
               クリア
             </button>

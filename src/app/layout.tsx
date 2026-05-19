@@ -46,7 +46,10 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="ja" className="h-full">
+    <html lang="ja" className="h-full" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem('studio-finder.theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}` }} />
+      </head>
       <body className={`${notoSansJP.className} h-full antialiased`}>{children}</body>
     </html>
   )

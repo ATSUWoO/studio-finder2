@@ -11,12 +11,14 @@ import SearchFiltersComponent from "@/components/SearchFilters"
 import AvailabilityCard from "@/components/AvailabilityCard"
 import { formatPrice } from "@/lib/utils"
 import { useFavorites } from "@/hooks/useFavorites"
+import { useTheme } from "@/hooks/useTheme"
 import { filtersFromParams, filtersToParams } from "@/lib/filterUrl"
 import { PROVIDER_LABELS } from "@/lib/providers/registry"
+import { Moon, Sun } from "lucide-react"
 
 const StudioMap = dynamic(() => import("@/components/StudioMap"), {
   ssr: false,
-  loading: () => <div className="absolute inset-0 animate-pulse" style={{ background: "radial-gradient(ellipse at 44% 38%, #1E1B4B 0%, #06050F 100%)" }} />,
+  loading: () => <div className="absolute inset-0 animate-pulse" style={{ background: "var(--sf-list-bg)" }} />,
 })
 
 interface RoomCard {
@@ -37,27 +39,89 @@ function totalSlots(v: ProviderVenue): number {
   return v.rooms.reduce((sum, r) => sum + r.slots.length, 0)
 }
 
+function ThemeToggleButton() {
+  const { theme, setTheme } = useTheme()
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const handler = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener("mousedown", handler)
+    return () => document.removeEventListener("mousedown", handler)
+  }, [open])
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        onClick={() => setOpen((v) => !v)}
+        aria-label="テーマ設定"
+        className="w-7 h-7 flex items-center justify-center rounded-full transition-colors"
+        style={{ background: "var(--sf-ctrl-bg)", color: "var(--sf-ctrl-text)" }}
+      >
+        {theme === "light" ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+      </button>
+      {open && (
+        <div
+          className="absolute right-0 top-9 rounded-xl shadow-xl p-1.5 flex gap-1 z-50 min-w-max"
+          style={{
+            background: "var(--sf-card-bg)",
+            border: "1px solid var(--sf-card-border)",
+            boxShadow: "0 8px 24px rgba(0,0,0,0.2)",
+          }}
+        >
+          <button
+            onClick={() => { setTheme("dark"); setOpen(false) }}
+            className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors"
+            style={theme === "dark"
+              ? { background: "var(--sf-chip-bg)", color: "var(--sf-text-accent)" }
+              : { color: "var(--sf-text-muted)" }
+            }
+          >
+            <Moon className="w-3.5 h-3.5" /> ダーク
+          </button>
+          <button
+            onClick={() => { setTheme("light"); setOpen(false) }}
+            className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors"
+            style={theme === "light"
+              ? { background: "var(--sf-chip-bg)", color: "var(--sf-text-accent)" }
+              : { color: "var(--sf-text-muted)" }
+            }
+          >
+            <Sun className="w-3.5 h-3.5" /> ライト
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
 function MapBottomSheet({ venue, onClose, onViewInList }: { venue: ProviderVenue; onClose: () => void; onViewInList: () => void }) {
   const { min: minPrice, max: maxPrice } = venuePriceRange(venue)
 
   return (
-    <div className="absolute bottom-0 left-0 right-0 z-[1000] rounded-t-3xl shadow-2xl shadow-slate-900/60 border-t border-white/10 pt-3 px-4 pb-6 backdrop-blur-xl" style={{ background: "rgba(14, 11, 40, 0.92)" }}>
-      {/* Drag handle */}
-      <div className="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3" />
+    <div
+      className="absolute bottom-0 left-0 right-0 z-[1000] rounded-t-3xl shadow-2xl pt-3 px-4 pb-6 backdrop-blur-xl"
+      style={{ background: "var(--sf-sheet-bg)", borderTop: "1px solid var(--sf-sheet-border)" }}
+    >
+      <div className="w-10 h-1 rounded-full mx-auto mb-3" style={{ background: "var(--sf-ctrl-bg)" }} />
 
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <span className="inline-block text-[11px] bg-gradient-to-r from-indigo-500 to-violet-600 text-white rounded-md px-1.5 py-0.5 font-semibold tracking-wide mb-1">
             {PROVIDER_LABELS[venue.providerId] ?? venue.providerId}
           </span>
-          <h3 className="font-bold text-white text-base leading-snug truncate">{venue.venueName}</h3>
+          <h3 className="font-bold text-base leading-snug truncate" style={{ color: "var(--sf-text-primary)" }}>{venue.venueName}</h3>
           {venue.address && (
-            <p className="text-xs text-white/40 mt-0.5 line-clamp-1">{venue.address}</p>
+            <p className="text-xs mt-0.5 line-clamp-1" style={{ color: "var(--sf-text-muted)" }}>{venue.address}</p>
           )}
         </div>
         <button
           onClick={onClose}
-          className="shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-white/10 text-white/50 hover:bg-white/20 transition-colors"
+          className="shrink-0 w-8 h-8 flex items-center justify-center rounded-full transition-colors"
+          style={{ background: "var(--sf-ctrl-bg)", color: "var(--sf-ctrl-text)" }}
           aria-label="閉じる"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -70,20 +134,21 @@ function MapBottomSheet({ venue, onClose, onViewInList }: { venue: ProviderVenue
         <div>
           {minPrice !== null ? (
             <div className="flex items-baseline gap-0.5">
-              <span className="text-2xl font-bold text-indigo-300 leading-none">{formatPrice(minPrice)}</span>
+              <span className="text-2xl font-bold leading-none" style={{ color: "var(--sf-text-accent)" }}>{formatPrice(minPrice)}</span>
               {maxPrice !== null && maxPrice !== minPrice && (
-                <span className="text-sm text-white/40">〜{formatPrice(maxPrice)}</span>
+                <span className="text-sm" style={{ color: "var(--sf-count-meta)" }}>〜{formatPrice(maxPrice)}</span>
               )}
-              <span className="text-xs text-white/40 ml-0.5">/時</span>
+              <span className="text-xs ml-0.5" style={{ color: "var(--sf-count-meta)" }}>/時</span>
             </div>
           ) : (
-            <span className="text-white/40 text-sm">料金未定</span>
+            <span className="text-sm" style={{ color: "var(--sf-count-meta)" }}>料金未定</span>
           )}
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={onViewInList}
-            className="text-sm text-indigo-300 font-semibold px-3 py-2 rounded-full border border-indigo-400/40 hover:bg-indigo-500/15 transition-colors"
+            className="text-sm font-semibold px-3 py-2 rounded-full border transition-colors"
+            style={{ color: "var(--sf-text-accent)", borderColor: "var(--sf-card-border-selected)" }}
           >
             一覧で見る
           </button>
@@ -105,16 +170,19 @@ function MapBottomSheet({ venue, onClose, onViewInList }: { venue: ProviderVenue
 
 function SkeletonCard() {
   return (
-    <div className="rounded-2xl border border-slate-700/50 overflow-hidden animate-pulse bg-slate-900/60">
+    <div
+      className="rounded-2xl overflow-hidden animate-pulse"
+      style={{ background: "var(--sf-skeleton-bg)", border: "1px solid var(--sf-card-border)" }}
+    >
       <div className="p-4 space-y-3">
-        <div className="h-4 bg-slate-700/60 rounded-md w-1/4" />
-        <div className="h-5 bg-slate-700/60 rounded-md w-3/4" />
-        <div className="h-3 bg-slate-700/40 rounded-md w-1/2" />
-        <div className="h-8 bg-slate-700/60 rounded-md w-1/3" />
+        <div className="h-4 rounded-md w-1/4" style={{ background: "var(--sf-skeleton-shine)" }} />
+        <div className="h-5 rounded-md w-3/4" style={{ background: "var(--sf-skeleton-shine)" }} />
+        <div className="h-3 rounded-md w-1/2" style={{ background: "var(--sf-skeleton-bg)" }} />
+        <div className="h-8 rounded-md w-1/3" style={{ background: "var(--sf-skeleton-shine)" }} />
         <div className="flex gap-1.5 mt-1">
-          <div className="h-5 bg-slate-700/40 rounded-md w-20" />
-          <div className="h-5 bg-slate-700/40 rounded-md w-20" />
-          <div className="h-5 bg-slate-700/40 rounded-md w-20" />
+          <div className="h-5 rounded-md w-20" style={{ background: "var(--sf-skeleton-bg)" }} />
+          <div className="h-5 rounded-md w-20" style={{ background: "var(--sf-skeleton-bg)" }} />
+          <div className="h-5 rounded-md w-20" style={{ background: "var(--sf-skeleton-bg)" }} />
         </div>
       </div>
     </div>
@@ -123,7 +191,7 @@ function SkeletonCard() {
 
 export default function HomePage() {
   return (
-    <Suspense fallback={<div className="h-screen bg-gray-50" />}>
+    <Suspense fallback={<div className="h-screen" style={{ background: "var(--sf-list-bg)" }} />}>
       <HomePageInner />
     </Suspense>
   )
@@ -221,23 +289,28 @@ function HomePageInner() {
 
   return (
     <div className="flex flex-col h-dvh min-h-0">
-      <header className="px-4 py-3 flex items-center gap-3 shrink-0" style={{ background: "radial-gradient(ellipse at 44% 38%, #1E1B4B 0%, #06050F 100%)" }}>
+      <header className="px-4 py-3 flex items-center gap-3 shrink-0" style={{ background: "var(--sf-header-bg)" }}>
         <div className="flex items-center gap-2.5">
           <img src="/icon.svg" alt="Studio Finder" className="w-8 h-8" />
-          <span className="font-bold text-white tracking-tight">Studio Finder</span>
+          <span className="font-bold tracking-tight" style={{ color: "var(--sf-text-primary)" }}>Studio Finder</span>
         </div>
-        <span className="text-xs text-white/50 border border-white/20 rounded-full px-2.5 py-0.5">
+        <span
+          className="text-xs rounded-full px-2.5 py-0.5"
+          style={{ color: "var(--sf-label-text)", border: "1px solid var(--sf-tab-border)" }}
+        >
           大阪市
         </span>
         <Link
           href="/about"
-          className="ml-auto text-xs text-white/40 hover:text-white/70 transition-colors"
+          className="ml-auto text-xs transition-colors"
+          style={{ color: "var(--sf-text-muted)" }}
         >
           About
         </Link>
+        <ThemeToggleButton />
       </header>
 
-      <div className="shrink-0" style={{ background: "radial-gradient(ellipse at 44% 38%, #1E1B4B 0%, #06050F 100%)" }}>
+      <div className="shrink-0" style={{ background: "var(--sf-header-bg)" }}>
         <SearchFiltersComponent
           filters={filters}
           onChange={setFilters}
@@ -245,21 +318,28 @@ function HomePageInner() {
         />
       </div>
 
-      <div className="md:hidden shrink-0 px-4 pb-3" style={{ background: "radial-gradient(ellipse at 44% 38%, #1E1B4B 0%, #06050F 100%)" }}>
-        <div className="flex bg-white/10 rounded-full p-1 backdrop-blur-md border border-white/10">
+      <div className="md:hidden shrink-0 px-4 pb-3" style={{ background: "var(--sf-header-bg)" }}>
+        <div
+          className="flex rounded-full p-1 backdrop-blur-md"
+          style={{ background: "var(--sf-tab-bg)", border: "1px solid var(--sf-tab-border)" }}
+        >
           <button
             onClick={() => setActiveTab("list")}
-            className={`flex-1 py-1.5 text-sm rounded-full transition-all ${
-              activeTab === "list" ? "bg-white/20 text-white font-bold" : "text-white/50 font-medium"
-            }`}
+            className="flex-1 py-1.5 text-sm rounded-full transition-all font-medium"
+            style={activeTab === "list"
+              ? { background: "var(--sf-ctrl-bg)", color: "var(--sf-text-primary)", fontWeight: 700 }
+              : { color: "var(--sf-label-text)" }
+            }
           >
             一覧
           </button>
           <button
             onClick={() => setActiveTab("map")}
-            className={`flex-1 py-1.5 text-sm rounded-full transition-all ${
-              activeTab === "map" ? "bg-white/20 text-white font-bold" : "text-white/50 font-medium"
-            }`}
+            className="flex-1 py-1.5 text-sm rounded-full transition-all font-medium"
+            style={activeTab === "map"
+              ? { background: "var(--sf-ctrl-bg)", color: "var(--sf-text-primary)", fontWeight: 700 }
+              : { color: "var(--sf-label-text)" }
+            }
           >
             地図
           </button>
@@ -269,21 +349,24 @@ function HomePageInner() {
       <div className="flex flex-1 overflow-hidden">
         <div
           className={`w-full md:w-80 lg:w-96 shrink-0 overflow-y-auto ${activeTab === "map" ? "hidden md:block" : ""}`}
-          style={{ background: "#0a0818" }}
+          style={{ background: "var(--sf-list-bg)" }}
         >
           <div className="p-3 space-y-2.5">
             {loading ? (
               Array.from({ length: 5 }).map((_, i) => <SkeletonCard key={i} />)
             ) : roomCards.length === 0 ? (
               <div className="text-center py-16">
-                <div className="w-16 h-16 rounded-2xl bg-white/8 flex items-center justify-center mx-auto mb-4">
-                  <svg className="w-8 h-8 text-white/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div
+                  className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4"
+                  style={{ background: "var(--sf-skeleton-shine)" }}
+                >
+                  <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ color: "var(--sf-text-muted)" }}>
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
                       d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                   </svg>
                 </div>
-                <p className="text-sm font-semibold text-white/60">空き枠が見つかりませんでした</p>
-                <p className="text-xs text-white/30 mt-1">日付やエリアを変えてみてください</p>
+                <p className="text-sm font-semibold" style={{ color: "var(--sf-text-secondary)" }}>空き枠が見つかりませんでした</p>
+                <p className="text-xs mt-1" style={{ color: "var(--sf-text-muted)" }}>日付やエリアを変えてみてください</p>
               </div>
             ) : (
               roomCards.map(({ venue, roomIndex }) => {

@@ -22,12 +22,12 @@ export default function AvailabilityCard({ venue, room, isSelected, onSelect, is
     <div
       id={`venue-card-${venue.venueId}-${room.roomId}`}
       onClick={onSelect}
-      style={{
-        background: isSelected ? "#1e1b4b" : "#1a1830",
-        border: isSelected ? "1.5px solid rgba(167,139,250,0.6)" : "1px solid rgba(99,102,241,0.25)",
-        boxShadow: isSelected ? "0 0 0 2px rgba(167,139,250,0.35), 0 8px 32px rgba(99,102,241,0.25)" : "0 2px 8px rgba(0,0,0,0.4)",
-      }}
       className="group rounded-2xl cursor-pointer transition-all duration-200 overflow-hidden"
+      style={{
+        background: isSelected ? "var(--sf-card-bg-selected)" : "var(--sf-card-bg)",
+        border: isSelected ? `1.5px solid var(--sf-card-border-selected)` : `1px solid var(--sf-card-border)`,
+        boxShadow: isSelected ? "var(--sf-card-shadow-selected)" : "var(--sf-card-shadow)",
+      }}
     >
       <div className="p-4">
         {/* Header: provider badge + venue name + favorite */}
@@ -36,22 +36,17 @@ export default function AvailabilityCard({ venue, room, isSelected, onSelect, is
             <span className="inline-block text-[11px] bg-gradient-to-r from-indigo-500 to-violet-600 text-white rounded-md px-1.5 py-0.5 font-semibold tracking-wide mb-1">
               {PROVIDER_LABELS[venue.providerId] ?? venue.providerId}
             </span>
-            <h3 className="font-bold text-white text-base leading-snug truncate">
+            <h3 className="font-bold text-base leading-snug truncate" style={{ color: "var(--sf-text-primary)" }}>
               {room.roomName}
             </h3>
-            <p className="text-xs truncate mt-0.5" style={{ color: "#94a3b8" }}>{venue.venueName}</p>
+            <p className="text-xs truncate mt-0.5" style={{ color: "var(--sf-text-secondary)" }}>{venue.venueName}</p>
           </div>
           {onToggleFavorite && (
             <button
               onClick={(e) => { e.stopPropagation(); onToggleFavorite() }}
               aria-label={isFavorite ? "お気に入り解除" : "お気に入りに追加"}
-              className={cn(
-                "shrink-0 mt-0.5 p-1.5 rounded-full transition-colors",
-                isFavorite
-                  ? "text-yellow-400"
-                  : "hover:text-yellow-400"
-              )}
-              style={{ color: isFavorite ? "#facc15" : "rgba(255,255,255,0.3)" }}
+              className={cn("shrink-0 mt-0.5 p-1.5 rounded-full transition-colors")}
+              style={{ color: isFavorite ? "#facc15" : "var(--sf-fav-off)" }}
             >
               <svg className="w-4 h-4" fill={isFavorite ? "currentColor" : "none"} stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
@@ -63,7 +58,7 @@ export default function AvailabilityCard({ venue, room, isSelected, onSelect, is
 
         {/* Address */}
         {venue.address && (
-          <div className="flex items-center gap-1 text-xs mb-3" style={{ color: "#64748b" }}>
+          <div className="flex items-center gap-1 text-xs mb-3" style={{ color: "var(--sf-text-muted)" }}>
             <svg className="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                 d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
@@ -77,20 +72,20 @@ export default function AvailabilityCard({ venue, room, isSelected, onSelect, is
           <div>
             {minPrice !== null ? (
               <div className="flex items-baseline gap-0.5">
-                <span className="text-2xl font-bold leading-none" style={{ color: "#a5b4fc" }}>{formatPrice(minPrice)}</span>
+                <span className="text-2xl font-bold leading-none" style={{ color: "var(--sf-text-accent)" }}>{formatPrice(minPrice)}</span>
                 {maxPrice !== null && maxPrice !== minPrice && (
-                  <span className="text-sm" style={{ color: "#64748b" }}>〜{formatPrice(maxPrice)}</span>
+                  <span className="text-sm" style={{ color: "var(--sf-text-muted)" }}>〜{formatPrice(maxPrice)}</span>
                 )}
-                <span className="text-xs ml-0.5" style={{ color: "#64748b" }}>/時</span>
+                <span className="text-xs ml-0.5" style={{ color: "var(--sf-text-muted)" }}>/時</span>
               </div>
             ) : (
-              <span className="text-sm" style={{ color: "#64748b" }}>料金未定</span>
+              <span className="text-sm" style={{ color: "var(--sf-text-muted)" }}>料金未定</span>
             )}
           </div>
           {room.capacity !== null && (
             <span
               className="text-xs rounded-full px-2.5 py-1 font-medium"
-              style={{ background: "#2a2845", color: "#94a3b8", border: "1px solid rgba(99,102,241,0.3)" }}
+              style={{ background: "var(--sf-capacity-bg)", color: "var(--sf-capacity-text)", border: "1px solid var(--sf-capacity-border)" }}
             >
               定員 {room.capacity}人
             </span>
@@ -104,8 +99,8 @@ export default function AvailabilityCard({ venue, room, isSelected, onSelect, is
               key={`${slot.start}-${slot.end}`}
               className="text-xs rounded-md px-2 py-0.5 font-medium"
               style={slot.isAllnight
-                ? { background: "#2e1a4a", color: "#c4b5fd", border: "1px solid rgba(139,92,246,0.4)" }
-                : { background: "#252340", color: "#c7d2fe", border: "1px solid rgba(99,102,241,0.35)" }
+                ? { background: "var(--sf-chip-allnight-bg)", color: "var(--sf-chip-allnight-text)", border: "1px solid var(--sf-chip-allnight-border)" }
+                : { background: "var(--sf-chip-bg)", color: "var(--sf-chip-text)", border: "1px solid var(--sf-chip-border)" }
               }
             >
               {slot.start}〜{slot.end}
@@ -113,7 +108,7 @@ export default function AvailabilityCard({ venue, room, isSelected, onSelect, is
             </span>
           ))}
           {room.slots.length > 8 && (
-            <span className="text-xs self-center" style={{ color: "#64748b" }}>
+            <span className="text-xs self-center" style={{ color: "var(--sf-text-muted)" }}>
               +{room.slots.length - 8}件
             </span>
           )}
@@ -121,14 +116,14 @@ export default function AvailabilityCard({ venue, room, isSelected, onSelect, is
       </div>
 
       {(room.roomUrl ?? venue.sourceUrl) && (
-        <div className="px-4 py-2.5 flex justify-end" style={{ borderTop: "1px solid rgba(99,102,241,0.2)" }}>
+        <div className="px-4 py-2.5 flex justify-end" style={{ borderTop: "1px solid var(--sf-divider)" }}>
           <a
             href={room.roomUrl ?? venue.sourceUrl!}
             target="_blank"
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
-            className="text-xs font-semibold flex items-center gap-1 hover:opacity-80 transition-opacity"
-            style={{ color: "#a5b4fc" }}
+            className="text-xs font-semibold flex items-center gap-1 hover:opacity-75 transition-opacity"
+            style={{ color: "var(--sf-text-accent)" }}
           >
             予約サイトへ
             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
