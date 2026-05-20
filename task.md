@@ -164,16 +164,16 @@
 
 ---
 
-## ⑩ アイコン・ブランディング
+## ⑩ アイコン・ブランディング ✅
 
 **目的**：ファビコン・PWA アイコン・OGP 画像を整備してブランドを確立する。
 
 **やること**
-- [ ] SVG アイコン作成（ミニマル幾何学：地図ピン × 音符/波形モチーフ、インディゴ系カラー）
-- [ ] `public/` に各サイズ PNG を生成（16x16 / 32x32 / 180x180 / 192x192 / 512x512）
-- [ ] `src/app/layout.tsx` の `metadata` に `icons` / `openGraph` / `twitter` を追加
-- [ ] `public/manifest.json` を作成（PWA 対応：アイコン・name・short_name・theme_color）
-- [ ] OGP 用画像（1200×630）をデザイン・配置
+- [x] SVG アイコン作成（ミニマル幾何学：地図ピン × 音符/波形モチーフ、インディゴ系カラー）
+- [x] `public/` に各サイズ PNG を生成（16x16 / 32x32 / 180x180 / 192x192 / 512x512）
+- [x] `src/app/layout.tsx` の `metadata` に `icons` / `openGraph` / `twitter` を追加
+- [x] `public/manifest.json` を作成（PWA 対応：アイコン・name・short_name・theme_color）
+- [x] OGP 用画像（1200×630）をデザイン・配置
 
 **完了条件**
 - ブラウザのタブにカスタムアイコンが表示される

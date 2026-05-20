@@ -1,13 +1,195 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
+/* ── Theme Variables: Dark (default) ── */
 :root {
-  --background: #f8f9fa;
-  --foreground: #171717;
+  /* header / panel backgrounds */
+  --sf-header-bg: radial-gradient(ellipse at 44% 38%, #1E1B4B 0%, #06050F 100%);
+  --sf-list-bg: #0a0818;
+  --sf-sheet-bg: rgba(14, 11, 40, 0.92);
+  --sf-sheet-border: rgba(255, 255, 255, 0.1);
+  /* cards */
+  --sf-card-bg: #1a1830;
+  --sf-card-bg-selected: #1e1b4b;
+  --sf-card-border: rgba(99, 102, 241, 0.25);
+  --sf-card-border-selected: rgba(167, 139, 250, 0.6);
+  --sf-card-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --sf-card-shadow-selected: 0 0 0 2px rgba(167, 139, 250, 0.35), 0 8px 32px rgba(99, 102, 241, 0.25);
+  /* text */
+  --sf-text-primary: #ffffff;
+  --sf-text-secondary: #94a3b8;
+  --sf-text-muted: #64748b;
+  --sf-text-accent: #a5b4fc;
+  /* chips / capacity */
+  --sf-chip-bg: #252340;
+  --sf-chip-text: #c7d2fe;
+  --sf-chip-border: rgba(99, 102, 241, 0.35);
+  --sf-chip-allnight-bg: #2e1a4a;
+  --sf-chip-allnight-text: #c4b5fd;
+  --sf-chip-allnight-border: rgba(139, 92, 246, 0.4);
+  --sf-capacity-bg: #2a2845;
+  --sf-capacity-text: #94a3b8;
+  --sf-capacity-border: rgba(99, 102, 241, 0.3);
+  --sf-divider: rgba(99, 102, 241, 0.2);
+  /* favorites */
+  --sf-fav-off: rgba(255, 255, 255, 0.3);
+  /* map bottom sheet controls */
+  --sf-ctrl-bg: rgba(255, 255, 255, 0.1);
+  --sf-ctrl-text: rgba(255, 255, 255, 0.5);
+  /* glass-chip / glass-input (SearchFilters) */
+  --sf-glass-chip-bg: rgba(255, 255, 255, 0.08);
+  --sf-glass-chip-border: rgba(255, 255, 255, 0.16);
+  --sf-glass-chip-text: rgba(255, 255, 255, 0.72);
+  --sf-glass-chip-hover-bg: rgba(255, 255, 255, 0.13);
+  --sf-glass-chip-hover-border: rgba(255, 255, 255, 0.28);
+  --sf-glass-chip-hover-text: rgba(255, 255, 255, 0.9);
+  --sf-glass-input-bg: rgba(255, 255, 255, 0.07);
+  --sf-glass-input-border: rgba(255, 255, 255, 0.13);
+  --sf-glass-input-text: #ffffff;
+  --sf-glass-placeholder: rgba(255, 255, 255, 0.35);
+  --sf-filter-border: rgba(255, 255, 255, 0.1);
+  /* result count */
+  --sf-count-text: #a5b4fc;
+  --sf-count-meta: rgba(255, 255, 255, 0.4);
+  --sf-label-text: rgba(255, 255, 255, 0.5);
+  --sf-clear-text: rgba(255, 255, 255, 0.3);
+  --sf-tab-bg: rgba(255, 255, 255, 0.1);
+  --sf-tab-border: rgba(255, 255, 255, 0.1);
+  /* map pins */
+  --sf-pin-bg: rgba(14, 11, 40, 0.9);
+  --sf-pin-text: rgba(199, 210, 254, 0.95);
+  --sf-pin-border: rgba(129, 140, 248, 0.6);
+  /* skeleton */
+  --sf-skeleton-bg: rgba(30, 27, 54, 0.6);
+  --sf-skeleton-shine: rgba(71, 85, 105, 0.6);
+  /* legacy body */
+  --background: #0a0818;
+  --foreground: #ffffff;
+}
+
+/* ── Theme Variables: Light ── */
+html[data-theme="light"] {
+  --sf-header-bg: linear-gradient(135deg, #ffffff 0%, #f0f0fa 100%);
+  --sf-list-bg: #f4f4f8;
+  --sf-sheet-bg: rgba(255, 255, 255, 0.96);
+  --sf-sheet-border: rgba(99, 102, 241, 0.15);
+  --sf-card-bg: #ffffff;
+  --sf-card-bg-selected: #ede9fe;
+  --sf-card-border: rgba(99, 102, 241, 0.18);
+  --sf-card-border-selected: rgba(109, 40, 217, 0.5);
+  --sf-card-shadow: 0 2px 8px rgba(99, 102, 241, 0.08);
+  --sf-card-shadow-selected: 0 0 0 2px rgba(109, 40, 217, 0.2), 0 8px 24px rgba(99, 102, 241, 0.15);
+  --sf-text-primary: #1e1b4b;
+  --sf-text-secondary: #475569;
+  --sf-text-muted: #94a3b8;
+  --sf-text-accent: #4f46e5;
+  --sf-chip-bg: #eef2ff;
+  --sf-chip-text: #3730a3;
+  --sf-chip-border: rgba(99, 102, 241, 0.25);
+  --sf-chip-allnight-bg: #f5f3ff;
+  --sf-chip-allnight-text: #6d28d9;
+  --sf-chip-allnight-border: rgba(139, 92, 246, 0.3);
+  --sf-capacity-bg: #eef2ff;
+  --sf-capacity-text: #4338ca;
+  --sf-capacity-border: rgba(99, 102, 241, 0.25);
+  --sf-divider: rgba(99, 102, 241, 0.12);
+  --sf-fav-off: rgba(0, 0, 0, 0.25);
+  --sf-ctrl-bg: rgba(0, 0, 0, 0.06);
+  --sf-ctrl-text: rgba(0, 0, 0, 0.45);
+  --sf-glass-chip-bg: rgba(99, 102, 241, 0.07);
+  --sf-glass-chip-border: rgba(99, 102, 241, 0.2);
+  --sf-glass-chip-text: #3730a3;
+  --sf-glass-chip-hover-bg: rgba(99, 102, 241, 0.13);
+  --sf-glass-chip-hover-border: rgba(99, 102, 241, 0.35);
+  --sf-glass-chip-hover-text: #312e81;
+  --sf-glass-input-bg: rgba(255, 255, 255, 0.9);
+  --sf-glass-input-border: rgba(99, 102, 241, 0.22);
+  --sf-glass-input-text: #1e1b4b;
+  --sf-glass-placeholder: rgba(30, 27, 75, 0.4);
+  --sf-filter-border: rgba(99, 102, 241, 0.12);
+  --sf-count-text: #4f46e5;
+  --sf-count-meta: rgba(30, 27, 75, 0.5);
+  --sf-label-text: rgba(30, 27, 75, 0.5);
+  --sf-clear-text: rgba(30, 27, 75, 0.35);
+  --sf-tab-bg: rgba(99, 102, 241, 0.08);
+  --sf-tab-border: rgba(99, 102, 241, 0.15);
+  --sf-pin-bg: rgba(255, 255, 255, 0.95);
+  --sf-pin-text: #3730a3;
+  --sf-pin-border: rgba(99, 102, 241, 0.5);
+  --sf-skeleton-bg: rgba(99, 102, 241, 0.05);
+  --sf-skeleton-shine: rgba(99, 102, 241, 0.1);
+  --background: #f4f4f8;
+  --foreground: #1e1b4b;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* ── Glassmorphism utilities ── */
+.glass-chip {
+  background: var(--sf-glass-chip-bg);
+  border: 1px solid var(--sf-glass-chip-border);
+  color: var(--sf-glass-chip-text);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s, color 0.15s;
+}
+.glass-chip:hover {
+  background: var(--sf-glass-chip-hover-bg);
+  border-color: var(--sf-glass-chip-hover-border);
+  color: var(--sf-glass-chip-hover-text);
+}
+.glass-chip-active {
+  background: rgba(99, 102, 241, 0.28);
+  border: 1px solid rgba(129, 140, 248, 0.65);
+  color: #fff;
+  box-shadow: 0 0 14px rgba(99, 102, 241, 0.45), inset 0 0 8px rgba(129, 140, 248, 0.15);
+}
+
+.glass-input {
+  background: var(--sf-glass-input-bg);
+  border: 1px solid var(--sf-glass-input-border);
+  color: var(--sf-glass-input-text);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.glass-input::placeholder {
+  color: var(--sf-glass-placeholder);
+}
+.glass-input:focus {
+  border-color: rgba(129, 140, 248, 0.75);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
+}
+
+/* date input カレンダーアイコン（Chrome/Edge） */
+.glass-input::-webkit-calendar-picker-indicator {
+  filter: invert(1) opacity(0.5);
+  cursor: pointer;
+}
+html[data-theme="light"] .glass-input::-webkit-calendar-picker-indicator {
+  filter: opacity(0.5);
+}
+
+/* select option text on light */
+html[data-theme="light"] .glass-input option {
+  background: #ffffff;
+  color: #1e1b4b;
+}
+
+@keyframes glow-pulse {
+  0%, 100% { text-shadow: 0 0 8px rgba(129, 140, 248, 0.4); }
+  50%       { text-shadow: 0 0 20px rgba(129, 140, 248, 0.9); }
+}
+@keyframes glow-pulse-light {
+  0%, 100% { text-shadow: 0 0 6px rgba(99, 102, 241, 0.3); }
+  50%       { text-shadow: 0 0 14px rgba(99, 102, 241, 0.6); }
+}
+.glow-text {
+  animation: glow-pulse 2.4s ease-in-out infinite;
+}
+html[data-theme="light"] .glow-text {
+  animation: glow-pulse-light 2.4s ease-in-out infinite;
 }
