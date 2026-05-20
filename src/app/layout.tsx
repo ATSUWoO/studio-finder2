@@ -12,7 +12,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? "https://studio-finder.verc
 
 export const metadata: Metadata = {
   title: "Studio Finder | 大阪のスタジオを一括検索",
-  description: "大阪市内のダンス・レンタルスタジオを料金・定員・時間帯で横断検索。Studio AX・Alleyoop・Studio1000ほか複数サービスを一度に比較。",
+  description: "大阪市内のダンス・レンタルスタジオを料金・定員・時間帯で横断検索。Studio1000ほか複数サービスを一度に比較。",
   metadataBase: new URL(BASE_URL),
   icons: {
     icon: [

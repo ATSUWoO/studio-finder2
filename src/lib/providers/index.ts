@@ -1,17 +1,16 @@
 import { AvailabilityProvider, ProviderVenue } from "./types"
-import { StudioAxProvider } from "./studioax"
-import { AlleyoopProvider } from "./alleyoop"
+// import { StudioAxProvider } from "./studioax"   // 許諾取得まで一時停止
+// import { AlleyoopProvider } from "./alleyoop"   // 許諾取得まで一時停止
 import { Studio1000Provider } from "./studio1000"
-// BuzzProvider: Cloudflare WAF でブロック中 (P0 法的対応により Cloudflare バイパスは実装しない)
-// import { BuzzProvider } from "./buzz"
-import { SproutProvider } from "./sprout"
+// import { BuzzProvider } from "./buzz"           // Cloudflare WAF ブロック中 + バイパス不可 (P0)
+// import { SproutProvider } from "./sprout"       // 許諾取得まで一時停止
 
 const PROVIDERS: AvailabilityProvider[] = [
-  new StudioAxProvider(),
-  new AlleyoopProvider(),
+  // new StudioAxProvider(),
+  // new AlleyoopProvider(),
   new Studio1000Provider(),
   // new BuzzProvider(),
-  new SproutProvider(),
+  // new SproutProvider(),
 ]
 
 export async function fetchAllAvailability(date: string): Promise<{

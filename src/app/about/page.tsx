@@ -4,11 +4,12 @@ import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 
 const PROVIDERS = [
-  { id: "studioax", label: "Studio AX", count: "梅田・難波ほか" },
-  { id: "alleyoop", label: "Alleyoop", count: "大阪市内" },
   { id: "studio1000", label: "Studio1000", count: "複数エリア" },
-  { id: "buzz", label: "BUZZ大阪", count: "梅田" },
-  { id: "sprout", label: "スプラウト", count: "大阪市内" },
+  // 以下は許諾取得後に追加予定
+  // { id: "studioax", label: "Studio AX", count: "梅田・難波ほか" },
+  // { id: "alleyoop", label: "Alleyoop", count: "大阪市内" },
+  // { id: "buzz", label: "BUZZ大阪", count: "梅田" },
+  // { id: "sprout", label: "スプラウト", count: "大阪市内" },
 ]
 
 const FEATURES = [
