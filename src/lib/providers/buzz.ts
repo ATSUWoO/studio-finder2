@@ -1,9 +1,10 @@
 import * as cheerio from "cheerio"
 import { AvailabilityProvider, ProviderVenue, TimeSlot } from "./types"
 
-// BUZZ は Cloudflare 配信のため一般的な User-Agent が必要
-const USER_AGENT =
-  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+// BUZZ は Cloudflare WAF でブロック中 (HTTP 403)。
+// Cloudflare バイパス実装は法的リスク（偽計業務妨害罪）のため行わない。
+// 許諾取得またはAPIアクセス合意まで無効化のまま維持すること。
+const USER_AGENT = "StudioFinder/1.0 (+https://studio-finder.vercel.app/about) contact@studio-finder.example.com"
 
 const BASE_URL = "https://buzz-st.com"
 
@@ -159,48 +160,10 @@ async function fetchRoomSlots(slug: string, roomId: string, date: string): Promi
 export class BuzzProvider implements AvailabilityProvider {
   readonly providerId = "buzz"
 
-  async fetchAvailability(date: string): Promise<ProviderVenue[]> {
-    const venues: ProviderVenue[] = []
-
-    await Promise.allSettled(
-      STORES.map(async (store) => {
-        const rooms = await discoverRooms(store.slug)
-        if (rooms.length === 0) return
-
-        const roomResults = await Promise.allSettled(
-          rooms.map(async (room) => ({
-            room,
-            slots: await fetchRoomSlots(store.slug, room.roomId, date),
-          }))
-        )
-
-        const filledRooms = roomResults
-          .filter(
-            (r): r is PromiseFulfilledResult<{ room: BuzzRoom; slots: TimeSlot[] }> =>
-              r.status === "fulfilled" && r.value.slots.length > 0
-          )
-          .map(({ value }) => ({
-            roomId: value.room.roomId,
-            roomName: value.room.roomName,
-            capacity: null,
-            slots: value.slots,
-          }))
-
-        if (filledRooms.length === 0) return
-
-        venues.push({
-          venueId: store.venueId,
-          venueName: store.venueName,
-          providerId: this.providerId,
-          address: store.address,
-          lat: store.lat,
-          lng: store.lng,
-          sourceUrl: `${SOURCE_URL}/${store.slug}`,
-          rooms: filledRooms,
-        })
-      })
-    )
-
-    return venues
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  async fetchAvailability(_date: string): Promise<ProviderVenue[]> {
+    // BUZZ は Cloudflare WAF でブロック中。Cloudflare バイパスは法的リスクのため実装しない。
+    // プロバイダとの許諾取得後に有効化すること。
+    return []
   }
 }

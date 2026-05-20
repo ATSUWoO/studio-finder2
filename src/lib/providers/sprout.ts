@@ -1,36 +1,11 @@
 import * as cheerio from "cheerio"
-import { Agent, fetch as undiciFetch } from "undici"
 import { AvailabilityProvider, ProviderVenue, TimeSlot } from "./types"
+import { rateLimit } from "@/lib/rateLimiter"
 
-const USER_AGENT =
-  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+// NOTE: TLS fingerprint bypass via undici was removed (P0 legal compliance).
+// Cloudflare may block standard fetch; if so this provider gracefully returns [].
+const USER_AGENT = "StudioFinder/1.0 (+https://studio-finder.vercel.app/about) contact@studio-finder.example.com"
 
-// Cloudflare は TLS フィンガープリントで Node.js のデフォルト fetch を弾く。
-// undici の Agent で Chrome 120 相当の Cipher Suite を指定してバイパスを試みる。
-const sproutAgent = new Agent({
-  connect: {
-    // Chrome 120 の TLS 1.2/1.3 cipher suites（順序重要）
-    ciphers: [
-      "TLS_AES_128_GCM_SHA256",
-      "TLS_AES_256_GCM_SHA384",
-      "TLS_CHACHA20_POLY1305_SHA256",
-      "ECDHE-ECDSA-AES128-GCM-SHA256",
-      "ECDHE-RSA-AES128-GCM-SHA256",
-      "ECDHE-ECDSA-AES256-GCM-SHA384",
-      "ECDHE-RSA-AES256-GCM-SHA384",
-      "ECDHE-ECDSA-CHACHA20-POLY1305",
-      "ECDHE-RSA-CHACHA20-POLY1305",
-      "ECDHE-RSA-AES128-SHA",
-      "ECDHE-RSA-AES256-SHA",
-      "AES128-GCM-SHA256",
-      "AES256-GCM-SHA384",
-      "AES128-SHA",
-      "AES256-SHA",
-    ].join(":"),
-    minVersion: "TLSv1.2" as const,
-  },
-  allowH2: true,
-})
 const RESERVE_URL = "https://www.sprout-rental.com/reserve/"
 
 // sid → rid → スタジオ表示名
@@ -72,22 +47,10 @@ const PACK_RE = /深夜\s*パック\s+([\d,]+)\s*円/
 const RID_RE = /[?&]rid=(\d+)/
 
 async function fetchHtml(url: string): Promise<{ ok: boolean; html: string; status: number }> {
-  const res = await undiciFetch(url, {
-    dispatcher: sproutAgent,
-    headers: {
-      "User-Agent": USER_AGENT,
-      "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
-      "Accept-Language": "ja-JP,ja;q=0.9,en-US;q=0.8,en;q=0.7",
-      "Accept-Encoding": "gzip, deflate, br",
-      "Referer": RESERVE_URL,
-      "sec-ch-ua": '"Not_A Brand";v="8", "Chromium";v="120", "Google Chrome";v="120"',
-      "sec-ch-ua-mobile": "?0",
-      "sec-ch-ua-platform": '"Windows"',
-      "sec-fetch-dest": "document",
-      "sec-fetch-mode": "navigate",
-      "sec-fetch-site": "same-origin",
-      "upgrade-insecure-requests": "1",
-    },
+  await rateLimit(url)
+  const res = await fetch(url, {
+    cache: "no-store",
+    headers: { "User-Agent": USER_AGENT },
   })
   return { ok: res.ok, html: await res.text(), status: res.status }
 }

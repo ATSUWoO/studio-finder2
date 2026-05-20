@@ -1,0 +1,5 @@
+# robots.txt snapshot for alleyoop
+# Retrieved: 2026-05-20 (manual verification needed — automated fetch unavailable)
+# Status: PENDING VERIFICATION
+#
+# TODO: Manually verify and update this file with the actual content.

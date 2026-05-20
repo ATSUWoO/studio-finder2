@@ -327,6 +327,44 @@ export default function AboutPage() {
         </div>
       </section>
 
+      {/* データ利用について / オプトアウト */}
+      <section className="py-16 px-4">
+        <div className="max-w-4xl mx-auto">
+          <FadeIn>
+            <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-8">
+              <h2 className="text-lg font-bold text-white mb-4">データの取得について</h2>
+              <div className="space-y-3 text-sm text-slate-400 leading-relaxed">
+                <p>
+                  Studio Finder は各スタジオの公開予約ページから空き状況・料金を自動取得し、
+                  一括検索できるようにしています。取得データは一時的にキャッシュしますが、
+                  個人情報は一切収集・保存していません。
+                </p>
+                <p>
+                  予約はこのアプリ内では完結せず、すべて各スタジオの公式サイトへ誘導します。
+                  当サービスは非商用個人プロジェクトであり、広告・課金はありません。
+                </p>
+                <p>
+                  スタジオ運営者の方でデータ取得の停止をご希望の場合や、API連携・掲載に関するお問い合わせは
+                  下記までご連絡ください。速やかに対応いたします。
+                </p>
+              </div>
+              <div className="mt-6 pt-5 border-t border-white/10">
+                <p className="text-xs text-slate-500 mb-2 font-semibold uppercase tracking-wider">お問い合わせ</p>
+                <a
+                  href="mailto:contact@studio-finder.example.com"
+                  className="text-indigo-400 hover:text-indigo-300 text-sm font-medium transition-colors"
+                >
+                  contact@studio-finder.example.com
+                </a>
+                <p className="text-xs text-slate-600 mt-2">
+                  ※ 掲載停止・オプトアウトのご依頼は翌営業日以内に対応いたします
+                </p>
+              </div>
+            </div>
+          </FadeIn>
+        </div>
+      </section>
+
       {/* CTA */}
       <section className="py-24 px-4 relative overflow-hidden">
         <div className="absolute inset-0 grid-bg opacity-50 pointer-events-none" />

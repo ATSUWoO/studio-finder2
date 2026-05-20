@@ -1,0 +1,7 @@
+# robots.txt snapshot for yoyaku.rental-ax.com
+# Source: https://yoyaku.rental-ax.com/robots.txt
+# Retrieved: 2026-05-20 (manual verification needed — automated fetch unavailable)
+# Status: PENDING VERIFICATION
+#
+# TODO: Manually verify at https://yoyaku.rental-ax.com/robots.txt
+# and update this file with the actual content.

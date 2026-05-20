@@ -2,10 +2,10 @@ import * as cheerio from "cheerio"
 import { Element } from "domhandler"
 import { getProviderVenues } from "@/lib/venueMaster"
 import { AvailabilityProvider, ProviderVenue, TimeSlot } from "./types"
+import { rateLimit } from "@/lib/rateLimiter"
 
 const BASE_URL = "https://st-alleyoop.com/rental/reserve/"
-const USER_AGENT =
-  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+const USER_AGENT = "StudioFinder/1.0 (+https://studio-finder.vercel.app/about) contact@studio-finder.example.com"
 
 const VENUE = getProviderVenues("alleyoop")[0]
 
@@ -33,6 +33,7 @@ export class AlleyoopProvider implements AvailabilityProvider {
   readonly providerId = "alleyoop"
 
   async fetchAvailability(date: string): Promise<ProviderVenue[]> {
+    await rateLimit(BASE_URL)
     const res = await fetch(`${BASE_URL}?sdate=${date}`, {
       cache: "no-store",
       headers: { "User-Agent": USER_AGENT },

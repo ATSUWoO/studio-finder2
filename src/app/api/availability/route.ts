@@ -68,5 +68,7 @@ export async function GET(request: NextRequest) {
     filtered.push({ ...venue, rooms: matchingRooms })
   }
 
-  return NextResponse.json({ venues: filtered, errors })
+  const response = NextResponse.json({ venues: filtered, errors })
+  response.headers.set("Cache-Control", "public, s-maxage=60, stale-while-revalidate=30")
+  return response
 }

@@ -1,15 +1,16 @@
 import { AvailabilityProvider, ProviderVenue, TimeSlot } from "./types"
 import { fetchJson as httpGet } from "./_utils"
 import { getProviderVenues } from "@/lib/venueMaster"
+import { rateLimit } from "@/lib/rateLimiter"
 
 const BASE_URL = "https://yoyaku.rental-ax.com/wp-admin/admin-ajax.php"
-const USER_AGENT =
-  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+const USER_AGENT = "StudioFinder/1.0 (+https://studio-finder.vercel.app/about) contact@studio-finder.example.com"
 
 const VENUE = getProviderVenues("studioax")[0]
 
 async function fetchJson<T>(action: string, roomId: number, date: string): Promise<T> {
   const url = `${BASE_URL}?action=${action}&studio_id=${roomId}&date=${date}`
+  await rateLimit(url)
   const json = await httpGet<{ data: T }>(url, { cache: "no-store", headers: { "User-Agent": USER_AGENT } })
   return json.data
 }
